@@ -87,6 +87,8 @@ Run 是一次逻辑测试；Attempt 是一次物理领取。领取时同时：
 
 ## 7. Runner 与执行边界
 
+预注册 `orderproof-api` 的测试源码与用例清单分别管理。Worker 复制到独立工作区后先比对受理时的 `sha256:` 摘要。摘要不一致时不会启动测试。pytest 正常退出后还要核对必跑节点，任何漏跑均触发 `missing_coverage`。详见[订单测试与平台的接口约定](orderproof.md)。
+
 统一接口：
 
 ```text

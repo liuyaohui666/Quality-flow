@@ -479,7 +479,9 @@ child = subprocess.Popen(
     stdout=subprocess.DEVNULL,
     stderr=subprocess.DEVNULL,
 )
-Path("heartbeat-grandchild.pid").write_text(str(child.pid), encoding="ascii")
+# Publish the marker only once its complete PID is on disk.
+Path("heartbeat-grandchild.pid.tmp").write_text(str(child.pid), encoding="ascii")
+Path("heartbeat-grandchild.pid.tmp").replace("heartbeat-grandchild.pid")
 """,
         encoding="utf-8",
     )

@@ -14,6 +14,14 @@
 
 `python -m scripts.agent_lab.tool_lab` 复算归档，`python -m scripts.tool_report` 导出可以离线打开的逐题报告。历史记录给出拒绝发布的样例。只有在指定七天内新采集的完整数据并启用 `--enforce` 时，质量拒绝才以退出码 1 阻断，证据无效返回 2。候选检查流程见[实验协议](../docs/agent-lab.md)。
 
+## 一次心跳测试偶发失败的定位
+
+重复验收时，`test_heartbeat_exception_kills_process_tree_and_is_propagated` 曾读到空的进程号。测试子进程创建了 `pytest.pid`，尚未写完，心跳回调已经将“文件存在”当作可以终止进程的信号。在临时测试副本中把文件打开和写入之间的间隔加长 150 毫秒，旧逻辑再次触发空值异常。改成在同目录写完临时文件并关闭，再原子替换为最终文件名，同一故障实验通过。正式用例不依赖新增延时，仍验证原异常传播和进程树已退出。可用以下命令检查相关用例。
+
+```console
+python -m pytest -q tests/unit/test_pytest_runner.py tests/unit/test_subprocess_runner.py -k heartbeat
+```
+
 ## 复验本机服务链路
 
 已用 PostgreSQL 17.12 和 Windows Redis 3.0.504 启动全新的本机实例。使用临时目录、随机密码、动态回环端口，集成与 E2E 分开建库。脚本在结束时关闭自己启动的进程。Celery 采用单进程 solo 模式。本机旧版 Redis 与 Kombu 5.7.0 的队列绑定脚本不兼容。下面的开发环境使用已复验的兼容组合。旧版 Redis 只用于隔离的本地实验。已有 Docker 环境可沿用原项目 Redis 7 配置。

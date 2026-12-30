@@ -352,7 +352,8 @@ def test_background():
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    Path("background.pid").write_text(str(child.pid), encoding="ascii")
+    Path("background.pid.tmp").write_text(str(child.pid), encoding="ascii")
+    Path("background.pid.tmp").replace("background.pid")
 """,
     )
 
@@ -409,7 +410,9 @@ import os
 from pathlib import Path
 import time
 
-Path("pytest.pid").write_text(str(os.getpid()), encoding="ascii")
+# The heartbeat can terminate this process as soon as it sees the marker.
+Path("pytest.pid.tmp").write_text(str(os.getpid()), encoding="ascii")
+Path("pytest.pid.tmp").replace("pytest.pid")
 
 def test_wait():
     time.sleep(60)
@@ -421,7 +424,9 @@ def test_wait():
 
     def fail_heartbeat() -> None:
         deadline = time.monotonic() + 3
-        while not (tmp_path / "pytest.pid").exists() and time.monotonic() < deadline:
+        while not (tmp_path / "pytest.pid").exists():
+            if time.monotonic() >= deadline:
+                raise AssertionError("pytest did not publish its PID before the deadline")
             time.sleep(0.01)
         raise HeartbeatFailed("lease was lost")
 
