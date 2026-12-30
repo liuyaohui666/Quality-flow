@@ -41,7 +41,7 @@ jobs:
 
       - name: Install pinned test dependencies and Chromium
         run: |
-          mkdir -p .ci-evidence/{serial,parallel}
+          mkdir -p .ci-evidence/orderproof/{serial,parallel}
           python -m pip install -r demo_suites/orderproof/requirements.txt -r requirements-lab.txt
           python -m pip check
           python -m playwright install --with-deps --only-shell chromium
@@ -53,17 +53,17 @@ jobs:
         run: |
           cp -R demo_suites/orderproof "$RUNNER_TEMP/orderproof"
           cd "$RUNNER_TEMP/orderproof"
-          python -m pytest -q --junitxml="$GITHUB_WORKSPACE/.ci-evidence/serial/OrderProof.xml"
-          python -m pytest -q -n 2 --dist loadfile --junitxml="$GITHUB_WORKSPACE/.ci-evidence/parallel/OrderProof.xml"
-          python -m pytest -q pgchecks --junitxml="$GITHUB_WORKSPACE/.ci-evidence/serial/OrderProofPostgres.xml"
+          python -m pytest -q --junitxml="$GITHUB_WORKSPACE/.ci-evidence/orderproof/serial/OrderProof.xml"
+          python -m pytest -q -n 2 --dist loadfile --junitxml="$GITHUB_WORKSPACE/.ci-evidence/orderproof/parallel/OrderProof.xml"
+          python -m pytest -q pgchecks --junitxml="$GITHUB_WORKSPACE/.ci-evidence/orderproof/serial/OrderProofPostgres.xml"
 
       - name: Check mandatory case IDs against fresh JUnit results
         env:
           PYTHONPATH: src
         run: |
-          python -m scripts.business_gate --input .ci-evidence/serial \
-            --extra-inventory config/postgres_inventory.json --out .ci-evidence/serial/verdict.json
-          python -m scripts.business_gate --input .ci-evidence/parallel --out .ci-evidence/parallel/verdict.json
+          python -m scripts.business_gate --input .ci-evidence/orderproof/serial \
+            --extra-inventory config/postgres_inventory.json --out .ci-evidence/orderproof/serial/verdict.json
+          python -m scripts.business_gate --input .ci-evidence/orderproof/parallel --out .ci-evidence/orderproof/parallel/verdict.json
 
       - name: Exercise fault controls on disposable copies
         env:
@@ -71,17 +71,28 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/orderproof"
           python experiments/mutations.py
+          cp "$ORDERPROOF_ARTIFACTS/mutations/results.json" "$GITHUB_WORKSPACE/.ci-evidence/orderproof/mutations.json"
+
+      - name: Require all six evidence files before claiming success
+        working-directory: .ci-evidence/orderproof
+        run: |
+          test -s serial/OrderProof.xml
+          test -s serial/OrderProofPostgres.xml
+          test -s serial/verdict.json
+          test -s parallel/OrderProof.xml
+          test -s parallel/verdict.json
+          test -s mutations.json
 
       - name: Audit public JUnit and verdict files
         if: always()
         id: audit
-        run: python scripts/audit_ci_evidence.py .ci-evidence
+        run: python scripts/audit_ci_evidence.py .ci-evidence/orderproof
 
       - name: Retain only audited summaries
         if: always() && steps.audit.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: orderproof-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .ci-evidence
-          if-no-files-found: warn
+          path: .ci-evidence/orderproof
+          if-no-files-found: error
           retention-days: 14

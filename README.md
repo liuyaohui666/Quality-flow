@@ -312,7 +312,9 @@ docker compose -p quality-flow-demo config --quiet
 2. `integration`：隔离 PostgreSQL/Redis、Alembic 迁移、Outbox/lease/Worker 集成测试；
 3. `e2e` 负责最终镜像无缓存构建、八服务空卷启动、十三种确定性场景、Chromium 交互回归和 CI gate 退出码。
 
-`.github/workflows/orderproof.yml` 另以 `regression` 任务执行独立业务测试。CI 只保留已审计的测试和门禁报告，浏览器原始 Trace 留在临时执行环境。
+`.github/workflows/orderproof.yml` 另以 `regression` 任务执行独立业务测试。CI 只保留已审计的测试摘要和门禁报告，浏览器原始 Trace 留在临时执行环境。
+
+验证分支首轮提交 `65d8d69` 的[平台工作流](https://github.com/liuyaohui666/Quality-flow/actions/runs/52667634303)在 Ubuntu 上通过了 510 项单元测试、56 项集成测试、17 项黑盒测试与 6 项 Chromium 测试。7 个 Windows Job Object 专项仅在 Windows 执行。[订单工作流](https://github.com/liuyaohui666/Quality-flow/actions/runs/52667634399)的测试也通过了，但上传步骤没有匹配到隐藏目录，未保留订单产物。后续改用独立的非隐藏子目录，明确检查 3 份 JUnit、2 份判定和 1 份故障摘要。缺文件或上传集合为空均会失败。
 
 工作流使用只读仓库权限、固定 SHA 的官方 Actions、有限 Job 超时和命名 Compose 项目。失败时先收集限定的状态/日志/JUnit，再由 `scripts/audit_ci_evidence.py` 检查扩展名、大小、符号链接、凭据式 URL、认证头和 canary；只有审计通过才保留 14 天。清理只作用于当前 Job 的命名项目，不使用系统级 prune。
 

@@ -1,6 +1,6 @@
 # QualityFlow V1 证据矩阵
 
-表中命令必须在所述依赖已准备的隔离环境运行。`GitHub Actions` 行的远程执行证据来自提交 `c06dfc7` 的 [run #4](https://github.com/liuyaohui666/Quality-flow/actions/runs/32014084498)，证据只适用于该提交及表中声明的学生规模边界。
+表中命令必须在所述依赖已准备的隔离环境运行。原版记录为 `c06dfc7` 的 [run #4](https://github.com/liuyaohui666/Quality-flow/actions/runs/32014084498)。新版见[验证分支的每次运行及提交](https://github.com/liuyaohui666/Quality-flow/actions?query=branch%3Averify%2Fqualityflow-orderproof-20261230)，分别核对平台和订单作业。所有结果只适用于各自提交和测试范围。
 
 | Claim | Implementation | Verification command | Evidence artifact | Limitation |
 | --- | --- | --- | --- | --- |

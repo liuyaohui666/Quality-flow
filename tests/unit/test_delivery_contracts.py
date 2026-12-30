@@ -124,10 +124,22 @@ def test_orderproof_workflow_checks_live_reports_instead_of_archived_green_resul
     assert "--dist loadfile" in commands
     assert "pgchecks" in commands
     assert "experiments/mutations.py" in commands
-    assert "scripts.business_gate --input .ci-evidence/serial" in commands
-    assert "scripts.business_gate --input .ci-evidence/parallel" in commands
+    assert "scripts.business_gate --input .ci-evidence/orderproof/serial" in commands
+    assert "scripts.business_gate --input .ci-evidence/orderproof/parallel" in commands
     assert "scripts/audit_ci_evidence.py" in commands
     assert "evidence/business/" not in commands
+    upload = job["steps"][-1]
+    assert upload["uses"].startswith("actions/upload-artifact@")
+    assert "steps.audit.outcome == 'success'" in upload["if"]
+    assert upload["with"]["path"] == ".ci-evidence/orderproof"
+    assert upload["with"]["if-no-files-found"] == "error"
+    assert "include-hidden-files" not in upload["with"]
+    required = next(s["run"] for s in job["steps"] if "test -s" in s.get("run", ""))
+    for path in (
+        "serial/OrderProof.xml", "serial/OrderProofPostgres.xml", "serial/verdict.json",
+        "parallel/OrderProof.xml", "parallel/verdict.json", "mutations.json",
+    ):
+        assert path in required
 
 
 def test_candidate_gate_is_distinct_from_offline_recording_replay():
@@ -190,7 +202,7 @@ def test_workflow_audits_evidence_before_upload_and_scoped_cleanup() -> None:
         assert audit["if"] == "always()"
         assert "steps.audit.outcome == 'success'" in upload["if"]
         assert upload["with"]["retention-days"] == 14
-        assert upload["with"]["if-no-files-found"] == "warn"
+        assert upload["with"]["if-no-files-found"] == "error"
         if job_name in {"integration", "e2e"}:
             diagnostics_index = names.index("Collect scoped diagnostics")
             cleanup_index = names.index("Remove scoped Compose resources")

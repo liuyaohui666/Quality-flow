@@ -55,6 +55,8 @@ $env:PYTHONPATH = (Resolve-Path src).Path
 
 每条命令均应成功，任一步返回非零都需要检查。最后两个命令分别使用本轮和并行运行刚生成的 XML。未带 `--input` 时使用历史样例，适合核对门禁逻辑。[工作流](../.github/workflows/orderproof.yml) 每次创建全新目录，避免沿用旧的绿色报告。
 
+ [第一次远程回归](https://github.com/liuyaohui666/Quality-flow/actions/runs/52667634399)的软件检查通过，上传日志却提示没有匹配文件。审计脚本读到了 5 份报告，上传步骤却选择了隐藏目录本身。新版改用 `.ci-evidence/orderproof`，额外收录 `mutations.json`，上传前逐个检查 6 份文件均非空，再执行内容审计。任何一份缺失都不能判为交付成功。
+
 | 业务门禁退出码 | 含义 |
 |---|---|
 | 0 | 所有必跑节点存在，整份报告通过 |

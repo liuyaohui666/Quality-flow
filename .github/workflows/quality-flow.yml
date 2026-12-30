@@ -91,7 +91,7 @@ jobs:
         with:
           name: quality-flow-${{ github.run_id }}-${{ github.run_attempt }}-quality
           path: .ci-evidence/quality
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   integration:
@@ -164,7 +164,7 @@ jobs:
         with:
           name: quality-flow-${{ github.run_id }}-${{ github.run_attempt }}-integration
           path: .ci-evidence/integration
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       - name: Remove scoped Compose resources
@@ -270,7 +270,7 @@ jobs:
         with:
           name: quality-flow-${{ github.run_id }}-${{ github.run_attempt }}-e2e
           path: .ci-evidence/e2e
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       - name: Remove scoped Compose resources
