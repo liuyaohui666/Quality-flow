@@ -682,6 +682,34 @@ def test_claimed_worker_terminalizes_invalid_snapshot_source_and_runner_setup(
     assert not runner.workspace.parent.exists()
 
 
+def test_changed_pinned_source_is_infrastructure_failure_before_any_execution(
+    session_factory, tmp_path: Path,
+):
+    from quality_flow.suites.revision import source_revision
+
+    source = tmp_path / "source"
+    source.mkdir()
+    code = source / "suite.py"
+    code.write_text("def test_control(): pass", encoding="utf-8")
+    run_id = _create_snapshot_run(session_factory, source, "pinned-source")
+    with session_factory.begin() as session:
+        run = session.get(Run, run_id)
+        run.suite_snapshot = {**run.suite_snapshot, "source_revision": source_revision(source)}
+
+    code.write_text("def test_substitute(): pass", encoding="utf-8")
+    runner = MisconfiguredRunner()
+    worker = RunWorker(
+        session_factory, runners={"pytest": runner},
+        artifact_store=FileArtifactStore(tmp_path / "artifacts"),
+        workspace_root=tmp_path / "workspaces", staging_root=tmp_path / "staging",
+        clock=lambda: datetime(2026, 8, 10, 2, 0, tzinfo=UTC),
+    )
+    assert worker.execute(run_id)
+    _assert_single_infra_terminal(session_factory, run_id, "revision")
+    assert runner.workspace is None
+    assert not (tmp_path / "workspaces" / str(run_id)).exists()
+
+
 class UnexpectedFailureRunner:
     def __init__(self) -> None:
         self.workspace: Path | None = None

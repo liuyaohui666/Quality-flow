@@ -12,7 +12,7 @@ from sqlalchemy import delete, func, inspect, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
-from quality_flow.application.run_service import NewOutboxEvent, RunService
+from quality_flow.application.run_service import IdempotencyConflict, NewOutboxEvent, RunService
 from quality_flow.domain.enums import AttemptStatus, RunOutcome, RunStatus
 from quality_flow.domain.state_machine import InvalidStateTransition
 from quality_flow.infrastructure.database import (
@@ -187,6 +187,31 @@ def test_concurrent_first_submission_returns_one_persisted_run(
     assert len(created_uows) == 2
     assert created_uows[0] is not created_uows[1]
     assert created_uows[0].session is not created_uows[1].session
+
+
+def test_competing_different_intents_cannot_share_a_successful_submission(
+    session_factory, registry: SuiteRegistry
+) -> None:
+    # Both transactions must see the key as absent before either INSERT.
+    barrier = Barrier(2)
+    service = RunService(lambda: BarrierUnitOfWork(session_factory, barrier), registry)
+
+    def submit(scenario):
+        try:
+            run = service.create_run("demo-api", "one-intent", {"scenario": scenario})
+            return scenario, run.run_id
+        except IdempotencyConflict:
+            return scenario, None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        replies = dict(pool.map(submit, ["ok", "error"]))
+    assert list(replies.values()).count(None) == 1
+    winner, run_id = next((s, rid) for s, rid in replies.items() if rid is not None)
+    assert _counts(session_factory) == (1, 1, 1)
+    with session_factory() as session:
+        stored = session.get(Run, run_id)
+        assert stored.parameters == {"scenario": winner}
+        assert session.scalar(select(OutboxEvent.aggregate_id)) == run_id
 
 
 def test_repository_claims_queued_run_and_records_terminal_result(

@@ -28,6 +28,7 @@ from quality_flow.infrastructure.models import Run
 from quality_flow.runners.base import ExecutionSpec, RunnerOutcome
 from quality_flow.runners.subprocess_runner import RunnerConfigurationError
 from quality_flow.suites.registry import GatePolicy
+from quality_flow.suites.revision import check_revision
 
 
 LOGGER = logging.getLogger(__name__)
@@ -343,6 +344,11 @@ class RunWorker:
             ) from error
         try:
             workspace = self._copy_attempt_workspace(claimed)
+            # Check the bytes we will run, even if the checkout changed after submission.
+            revision = snapshot.get("source_revision", "")
+            if not isinstance(revision, str):
+                raise ValueError("invalid source revision")
+            check_revision(workspace, revision)
             spec = ExecutionSpec(
                 argv=claimed.argv,
                 timeout_seconds=claimed.timeout_seconds,
@@ -424,7 +430,14 @@ class RunWorker:
     def _copy_attempt_workspace(self, claimed: ClaimedExecution) -> Path:
         workspace = self._workspace_root / str(claimed.run_id) / str(claimed.attempt_id)
         workspace.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(claimed.source_directory, workspace)
+        shutil.copytree(
+            claimed.source_directory,
+            workspace,
+            ignore=shutil.ignore_patterns(
+                "__pycache__", ".pytest_cache", ".ruff_cache", ".git", ".venv",
+                ".env", ".env.*", "*.pyc",
+            ),
+        )
         return workspace
 
 

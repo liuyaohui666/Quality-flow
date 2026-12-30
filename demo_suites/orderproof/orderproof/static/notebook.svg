@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 284" fill="none">
+  <defs>
+    <linearGradient id="cloth" x2="1" y2="1">
+      <stop stop-color="#35685b"/><stop offset=".57" stop-color="#255346"/><stop offset="1" stop-color="#163f35"/>
+    </linearGradient>
+    <linearGradient id="spine">
+      <stop stop-color="#102d26" stop-opacity=".45"/><stop offset=".38" stop-color="#a9d0b4" stop-opacity=".25"/>
+      <stop offset=".7" stop-color="#294b3c" stop-opacity=".1"/><stop offset="1" stop-color="#082e24" stop-opacity=".33"/>
+    </linearGradient>
+    <linearGradient id="light" x2="1" y2=".32">
+      <stop stop-color="#e7eae0"/><stop offset=".45" stop-color="#f3f0df"/><stop offset="1" stop-color="#e7eae0"/>
+    </linearGradient>
+    <pattern id="weave" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 0H3M0 0V3" stroke="#fff" stroke-width=".32" opacity=".18"/>
+    </pattern>
+    <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 0H14M0 0V14" stroke="#afb8a2" stroke-opacity=".45"/>
+    </pattern>
+    <filter id="shadow" x="-40%" y="-40%" width="200%" height="220%">
+      <feDropShadow dx="8" dy="10" stdDeviation="8" flood-color="#253b26" flood-opacity=".25"/>
+    </filter>
+    <filter id="small" x="-60%" y="-80%" width="230%" height="280%">
+      <feDropShadow dx="3" dy="4" stdDeviation="2" flood-color="#293629" flood-opacity=".27"/>
+    </filter>
+  </defs>
+  <path fill="url(#light)" d="M0 0H640V284H0Z"/>
+  <path fill="#dde1d3" d="M583 0H640V284H476Z" opacity=".65"/>
+  <path fill="#e2e6d9" d="M0 0H220L76 284H0Z"/>
+  <g transform="rotate(14 117 271)" opacity=".92">
+    <path fill="#f9f9ef" d="M-36 180H183V344H-36Z"/>
+    <path fill="url(#grid)" d="M-36 180H183V344H-36Z"/>
+    <path d="M44 183V311" stroke="#d2a590" opacity=".62"/>
+    <path stroke="#7a947b" stroke-linecap="round" stroke-width="1.8" d="M68 228Q109 211 86 225T112 223Q133 213 119 226Q123 226 145 222M72 244L138 239"/>
+  </g>
+  <g transform="translate(25 11) scale(.92) rotate(-14 310 139)" filter="url(#shadow)">
+    <rect x="234" y="33" width="159" height="222" rx="8" fill="#173529"/>
+    <rect x="235" y="30" width="157" height="221" rx="8" fill="#d3c6a7"/>
+    <rect x="235" y="26" width="156" height="222" rx="8" fill="#faf0d2"/>
+    <path d="M244 246H385Q390 246 390 241M244 249H385Q391 249 391 243" stroke="#baa988" stroke-width=".8"/>
+    <path d="M268 240L280 240V273L274 268L268 273Z" fill="#d37845"/>
+    <rect x="231" y="20" width="159" height="222" rx="8" fill="url(#cloth)"/>
+    <rect x="231" y="20" width="159" height="222" rx="8" fill="url(#weave)"/>
+    <path d="M242 20Q231 20 231 30V231Q231 242 242 242H247V20Z" fill="url(#spine)"/>
+    <path d="M250 24V238" stroke="#4b7664" opacity=".6"/>
+    <g stroke="#e3cd94">
+      <circle cx="311" cy="102" r="39"/>
+      <circle cx="311" cy="102" r="35" opacity=".65"/>
+      <path d="M287 108L305 87L322 108M300 116L318 95L336 115M285 121L335 121M292 126H329M301 131H322" stroke-width="1.2"/>
+      <path d="M311 56V64M305 60H317M311 141V149M305 145H317"/>
+    </g>
+    <circle cx="321" cy="84" r="7.4" fill="#e49357"/>
+    <text x="312" y="173" fill="#f0dc9c" font-family="Georgia,serif" font-size="11" text-anchor="middle" letter-spacing="2.2">PAPERDAY</text>
+    <text x="312" y="186" fill="#efdb9f" font-family="Arial,sans-serif" font-size="5.5" text-anchor="middle" letter-spacing="1.8">FOREST 01</text>
+    <path d="M367 20H376V252H367Z" fill="#112e23" opacity=".65"/>
+    <path d="M365 19H373V254H365Z" fill="#163e34"/>
+    <path d="M366 20V253M372 20V253" stroke="#47715f" stroke-width=".8"/>
+    <path d="M366 19H373V254H366Z" fill="url(#weave)"/>
+  </g>
+  <g transform="rotate(23 470 143)" filter="url(#small)">
+    <path fill="#ecb46d" d="M461 61H474V221L468 244L461 221Z"/>
+    <path fill="#e8823d" d="M461 60H474V220L470 215L467 221L464 216L461 220Z"/>
+    <path fill="#b95521" d="M470 61H474V220L470 215Z"/>
+    <path fill="#f4a860" d="M461 61H465V216L461 220Z"/>
+    <path fill="#31372d" d="M466 237H470L468 244Z"/>
+    <rect x="461" y="42" width="13" height="20" rx="3" fill="#bb603f"/>
+    <path fill="#c6bb97" d="M460 53H475V68H460Z"/>
+    <path d="M461 56H474M461 65H474" stroke="#8e835f"/>
+  </g>
+  <g stroke="#ac8250" stroke-width="3" stroke-linecap="round" filter="url(#small)">
+    <path transform="rotate(37 166 97)" d="M161 86V108C161 119 175 119 175 108V79C175 70 165 70 165 79V103C165 108 170 108 170 103V84"/>
+    <path transform="rotate(-20 531 208)" d="M526 201V223C526 234 540 234 540 223V194C540 185 530 185 530 194V218C530 223 535 223 535 218V199"/>
+  </g>
+</svg>

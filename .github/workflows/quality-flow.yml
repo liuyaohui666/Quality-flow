@@ -4,6 +4,12 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      require_candidate:
+        description: "Require a new candidates/tool-recording.json and enforce release thresholds"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -50,6 +56,22 @@ jobs:
           python -m pytest tests/unit -q \
             --junitxml=.ci-evidence/quality/unit.xml \
             2>&1 | tee .ci-evidence/quality/unit.log
+
+      - name: Reproduce paired offline experiments without a model, key or remote endpoint
+        run: |
+          python -m scripts.orderproof_suite
+          python -m scripts.agent_lab
+          python -m scripts.agent_lab --trial examples
+          python -m scripts.agent_lab.probe
+          python -m scripts.agent_lab.tool_lab --out reports/tool-lab
+          python -m scripts.tool_report --out reports/tool-lab/index.html
+          cmp reports/tool-lab/index.html evidence/tool-lab/index.html
+          python -m scripts.business_gate
+
+      - name: Enforce fresh tool evaluation when a candidate is supplied or required
+        if: ${{ inputs.require_candidate || hashFiles('candidates/tool-recording.json') != '' }}
+        run: |
+          python -m scripts.agent_lab.tool_lab --input candidates/tool-recording.json --out reports/candidate --enforce
 
       - name: Prove POSIX process-tree cleanup
         run: |
@@ -172,7 +194,8 @@ jobs:
       - name: Install black-box test dependencies
         run: |
           mkdir -p .ci-evidence/e2e
-          python -m pip install ".[dev]"
+          python -m pip install ".[dev,browser]"
+          python -m playwright install --with-deps --only-shell chromium
 
       - name: Render scoped Compose contract
         run: |
@@ -204,9 +227,15 @@ jobs:
           python -m pytest tests/e2e -q \
             --junitxml=.ci-evidence/e2e/junit.xml \
             2>&1 | tee .ci-evidence/e2e/e2e.log
+          python -m pytest tests/browser -q \
+            --junitxml=.ci-evidence/e2e/browser.xml \
+            2>&1 | tee .ci-evidence/e2e/browser.log
 
       - name: Verify CI gate pass and expected quality failure
         run: |
+          python scripts/ci_gate.py \
+            --api-url "$QUALITY_FLOW_API_URL" --suite-id orderproof-api \
+            --poll-interval 0.25 --timeout 120
           python scripts/ci_gate.py \
             --api-url "$QUALITY_FLOW_API_URL" \
             --suite-id demo-api --scenario ok \

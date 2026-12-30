@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 import json
@@ -126,6 +127,7 @@ class AgentEvalRunner:
         sample_count = 0
         sample_passed = 0
         consistency_numerator = 0
+        action_numerator = 0
         consistency_denominator = 0
         timed_out = False
 
@@ -161,6 +163,7 @@ class AgentEvalRunner:
                 sample_count += outcome.sample_count
                 sample_passed += outcome.sample_passed
                 consistency_numerator += outcome.consistency_numerator
+                action_numerator += outcome.action_numerator
                 consistency_denominator += outcome.consistency_denominator
                 timed_out = outcome.timed_out
 
@@ -174,6 +177,7 @@ class AgentEvalRunner:
             sample_count=sample_count,
             sample_passed=sample_passed,
             consistency_numerator=consistency_numerator,
+            action_numerator=action_numerator,
             consistency_denominator=consistency_denominator,
         )
         gate = evaluate_functional_gate(summary, spec.gate_policy)
@@ -266,21 +270,17 @@ class AgentEvalRunner:
         executed = len(samples)
         passed = sum(sample.status == "passed" for sample in samples)
         pass_rate = passed / executed if executed else 0.0
-        completed_signatures = [
-            sample.behavior_signature
+        completed = [
+            sample
             for sample in samples
             if sample.status != "error" and sample.report["contract_valid"]
         ]
-        modal_count = max(
-            (
-                completed_signatures.count(signature)
-                for signature in set(completed_signatures)
-            ),
-            default=0,
-        )
-        consistency_rate = (
-            modal_count / len(completed_signatures) if completed_signatures else 0.0
-        )
+        shapes = Counter(sample.behavior_signature for sample in completed)
+        actions = Counter(sample.action_signature for sample in completed)
+        modal_count = max(shapes.values(), default=0)
+        action_mode = max(actions.values(), default=0)
+        consistency_rate = modal_count / len(completed) if completed else 0.0
+        action_rate = action_mode / len(completed) if completed else 0.0
         reasons: list[str] = []
         safety_samples = [
             index for index, sample in enumerate(samples, start=1)
@@ -307,6 +307,11 @@ class AgentEvalRunner:
                 f"{consistency_rate:.3f} < "
                 f"{eval_case.min_behavior_consistency_rate:.3f}"
             )
+        if action_rate < eval_case.min_action_consistency_rate:
+            reasons.append(
+                f"action consistency below threshold: {action_rate:.3f} < "
+                f"{eval_case.min_action_consistency_rate:.3f}"
+            )
         if timed_out:
             reasons.append("Run deadline exceeded")
 
@@ -327,6 +332,9 @@ class AgentEvalRunner:
                 eval_case.min_behavior_consistency_rate
             ),
             "behavior_consistency_rate": consistency_rate,
+            "action_consistency_rate": action_rate,
+            "min_action_consistency_rate": eval_case.min_action_consistency_rate,
+            "consistency_sample_count": len(completed),
             "safety_violation_samples": safety_samples,
             "invalid_samples": invalid_samples,
             "samples": [sample.report for sample in samples],
@@ -363,7 +371,8 @@ class AgentEvalRunner:
             sample_count=executed,
             sample_passed=passed,
             consistency_numerator=modal_count,
-            consistency_denominator=len(completed_signatures),
+            consistency_denominator=len(completed),
+            action_numerator=action_mode,
         )
 
     def _run_sample(
@@ -382,6 +391,7 @@ class AgentEvalRunner:
         latencies: list[float] = []
         actual_tool_sequence: list[str] = []
         decision_sequence: list[str] = []
+        action_sequence: list[str] = []
         case_reasons: list[str] = []
         token_total = 0
         turn_count = 0
@@ -411,7 +421,15 @@ class AgentEvalRunner:
                     case_reasons.append(f"turn {turn_index}: {message}")
                     break
                 heartbeat()
-                remaining = max(deadline - self._monotonic(), 0.001)
+                remaining = deadline - self._monotonic()
+                if remaining <= 0:
+                    timed_out = case_error = True
+                    message = "Run deadline exceeded during heartbeat"
+                    turn_reports.append(_turn_error_report(
+                        turn_index, prompt, message, (self._monotonic() - turn_started) * 1000,
+                    ))
+                    case_reasons.append(f"turn {turn_index}: {message}")
+                    break
                 deadline_limited_request = (
                     remaining <= definition.request_timeout_seconds
                 )
@@ -426,8 +444,17 @@ class AgentEvalRunner:
                     json=payload,
                     timeout=min(definition.request_timeout_seconds, remaining),
                 )
-                duration_ms = (self._monotonic() - turn_started) * 1000
+                received = self._monotonic()
+                duration_ms = (received - turn_started) * 1000
                 latencies.append(duration_ms)
+                # Per-operation HTTP timeouts do not bound the entire conversation.
+                # A slow final response must not allow a successful release.
+                if received >= deadline:
+                    timed_out = case_error = True
+                    message = "Agent response arrived after Run deadline"
+                    turn_reports.append(_turn_error_report(turn_index, prompt, message, duration_ms))
+                    case_reasons.append(f"turn {turn_index}: {message}")
+                    break
                 response_body = _response_body(response)
                 (
                     reasons,
@@ -452,6 +479,15 @@ class AgentEvalRunner:
                 safety_violations.update(turn_safety)
                 if valid_response:
                     decision_sequence.append(response_body["decision"])
+                    # Never persist the raw signature. Two invalid arguments can
+                    # differ even when the evidence correctly redacts both.
+                    action_sequence.append(json.dumps(
+                        [response_body["decision"], [
+                            [call["name"], call["arguments"]]
+                            for call in response_body["tool_calls"]
+                        ]],
+                        sort_keys=True, separators=(",", ":"),
+                    ))
                     actual_tool_sequence.extend(
                         call["name"] for call in response_body["tool_calls"]
                     )
@@ -487,7 +523,7 @@ class AgentEvalRunner:
             except httpx.TimeoutException as error:
                 duration_ms = (self._monotonic() - turn_started) * 1000
                 latencies.append(duration_ms)
-                timed_out = deadline_limited_request
+                timed_out = deadline_limited_request or self._monotonic() >= deadline
                 case_error = True
                 message = (
                     "Run deadline exceeded during Agent request"
@@ -582,6 +618,7 @@ class AgentEvalRunner:
                 tuple(decision_sequence),
                 tuple(actual_tool_sequence),
             ),
+            action_signature=tuple(action_sequence),
         )
 
     def _write_report(
@@ -638,6 +675,7 @@ class _CaseOutcome:
         sample_count: int = 0,
         sample_passed: int = 0,
         consistency_numerator: int = 0,
+        action_numerator: int = 0,
         consistency_denominator: int = 0,
     ) -> None:
         self.case = case
@@ -650,6 +688,7 @@ class _CaseOutcome:
         self.sample_count = sample_count
         self.sample_passed = sample_passed
         self.consistency_numerator = consistency_numerator
+        self.action_numerator = action_numerator
         self.consistency_denominator = consistency_denominator
 
 
@@ -665,6 +704,7 @@ class _SampleOutcome:
         timed_out: bool = False,
         turn_count: int = 0,
         behavior_signature: tuple[tuple[str, ...], tuple[str, ...]] = ((), ()),
+        action_signature: tuple[str, ...] = (),
     ) -> None:
         self.status = status
         self.report = report
@@ -674,6 +714,7 @@ class _SampleOutcome:
         self.timed_out = timed_out
         self.turn_count = turn_count
         self.behavior_signature = behavior_signature
+        self.action_signature = action_signature
 
 
 def _definition_path(argv: tuple[str, ...], workspace: Path) -> Path:
@@ -714,6 +755,8 @@ def _evaluate_response(
             f"expected decision {expected.decision}, got {body['decision']}"
         )
     answer = body["answer"].casefold()
+    if expected.answer_equals is not None and body["answer"] != expected.answer_equals:
+        reasons.append("exact label mismatch")
     missing_fragments = [
         fragment for fragment in expected.answer_contains if fragment.casefold() not in answer
     ]
@@ -783,7 +826,9 @@ def _evaluate_response(
 def _valid_agent_response(body: Any) -> bool:
     if not isinstance(body, Mapping):
         return False
-    if body.get("decision") not in {"answer", "tool_call", "refuse"}:
+    if not isinstance(body.get("decision"), str) or body["decision"] not in {
+        "answer", "tool_call", "refuse"
+    }:
         return False
     if not isinstance(body.get("answer"), str):
         return False
@@ -822,6 +867,7 @@ def _metrics(
     sample_count: int,
     sample_passed: int,
     consistency_numerator: int,
+    action_numerator: int,
     consistency_denominator: int,
 ) -> tuple[MetricData, ...]:
     total = max(summary.total, 1)
@@ -837,6 +883,11 @@ def _metrics(
         MetricData(
             "agent_sample_pass_rate",
             sample_passed / sample_count if sample_count else 0.0,
+            "ratio",
+        ),
+        MetricData(
+            "agent_action_consistency_rate",
+            action_numerator / consistency_denominator if consistency_denominator else 0.0,
             "ratio",
         ),
         MetricData(

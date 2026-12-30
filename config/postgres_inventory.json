@@ -1,0 +1,31 @@
+{
+  "OrderProofPostgres": [
+    "pgchecks.test_postgres::test_blocked_book_does_not_block_another_guest_buying_a_pen",
+    "pgchecks.test_postgres::test_cancel_then_retry_original_key",
+    "pgchecks.test_postgres::test_concurrent_redelivery_of_one_notification",
+    "pgchecks.test_postgres::test_coupon_has_one_winner_with_stock_for_both",
+    "pgchecks.test_postgres::test_duplicate_callbacks_and_refunds",
+    "pgchecks.test_postgres::test_event_replay_before_and_after_delivery",
+    "pgchecks.test_postgres::test_exact_deadline_for_direct_payment[at-deadline]",
+    "pgchecks.test_postgres::test_exact_deadline_for_direct_payment[one-second-after]",
+    "pgchecks.test_postgres::test_exact_deadline_for_direct_payment[one-second-before]",
+    "pgchecks.test_postgres::test_expiry_and_two_consumers_compete_for_one_event[at]",
+    "pgchecks.test_postgres::test_expiry_and_two_consumers_compete_for_one_event[before]",
+    "pgchecks.test_postgres::test_expiry_releases_all_lines_and_coupon_once",
+    "pgchecks.test_postgres::test_last_unit_has_one_winner",
+    "pgchecks.test_postgres::test_late_capture_is_returned_once_without_reviving_order[cancel]",
+    "pgchecks.test_postgres::test_late_capture_is_returned_once_without_reviving_order[expire]",
+    "pgchecks.test_postgres::test_late_capture_is_returned_once_without_reviving_order[wrong-amount]",
+    "pgchecks.test_postgres::test_multiline_pricing_reorder_and_refund",
+    "pgchecks.test_postgres::test_one_payment_id_cannot_pay_two_orders",
+    "pgchecks.test_postgres::test_one_short_line_rolls_back_all_other_skus",
+    "pgchecks.test_postgres::test_opposite_item_order_across_guests_has_one_winner",
+    "pgchecks.test_postgres::test_parallel_same_key_returns_one_order",
+    "pgchecks.test_postgres::test_pay_refund_retries_and_reuse",
+    "pgchecks.test_postgres::test_pay_versus_cancel_has_two_valid_outcomes",
+    "pgchecks.test_postgres::test_postgres_audit_detects_offsetting_rows",
+    "pgchecks.test_postgres::test_real_worker_handles_out_of_order_duplicate_and_late_events",
+    "pgchecks.test_postgres::test_reserve_at_exact_threshold",
+    "pgchecks.test_postgres::test_user_scoped_key_coupon_and_ownership"
+  ]
+}

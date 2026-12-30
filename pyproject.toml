@@ -10,6 +10,7 @@ dependencies = [
     "Alembic>=1.13,<2",
     "celery>=5.5,<6",
     "fastapi>=0.111,<1",
+    "Flask>=3.1,<4",
     "httpx>=0.27,<1",
     "jsonschema>=4.23,<5",
     "locust>=2.40,<3",
@@ -25,6 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+browser = ["playwright==1.66.1"]
 dev = [
     "pytest>=8,<9",
     "ruff==0.16.2",

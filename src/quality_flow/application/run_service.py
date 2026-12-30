@@ -6,6 +6,7 @@ from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+import json
 from typing import Any, Protocol
 from uuid import UUID, uuid4
 
@@ -74,6 +75,15 @@ class DuplicateIdempotencyKeyError(RuntimeError):
     """Signal that another transaction won an idempotency-key race."""
 
 
+class IdempotencyConflict(ValueError):
+    """This key already identifies a different validated operation."""
+
+
+def _canonical_body(value: object) -> str:
+    # Member order has no meaning. Retain array order, scalar types and null.
+    return json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
+
+
 class RunService:
     """Create validated runs behind an idempotent transactional boundary."""
 
@@ -100,10 +110,21 @@ class RunService:
         resolved_request_body = suite.resolve_request_body(request_body)
         created_at = datetime.now(UTC)
 
+        def replay(existing: Any) -> Any:
+            # Apply the same decision after losing a concurrent INSERT race.
+            if (
+                existing.suite_id != suite.suite_id
+                or existing.suite_snapshot.get("source_revision") != suite.source_revision
+                or existing.parameters != resolved_parameters
+                or _canonical_body(existing.request_body) != _canonical_body(resolved_request_body)
+            ):
+                raise IdempotencyConflict("Idempotency-Key already used for a different request")
+            return existing
+
         with self._uow_factory() as uow:
             existing = uow.runs.get_by_idempotency_key(idempotency_key)
             if existing is not None:
-                return existing
+                return replay(existing)
 
             run_id = uuid4()
             run = NewRun(
@@ -173,5 +194,5 @@ class RunService:
                         "Idempotency conflict was reported but the winning Run "
                         "could not be read"
                     )
-                return existing
+                return replay(existing)
             return run

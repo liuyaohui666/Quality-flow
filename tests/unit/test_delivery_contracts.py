@@ -109,6 +109,39 @@ def test_workflow_propagates_failures_through_tee_pipelines() -> None:
     assert workflow["defaults"]["run"]["shell"] == "bash"
 
 
+def test_orderproof_workflow_checks_live_reports_instead_of_archived_green_results():
+    workflow = yaml.safe_load((WORKFLOW_PATH.parent / "orderproof.yml").read_text(encoding="utf-8"))
+    assert workflow["permissions"] == {"contents": "read"}
+    job = workflow["jobs"]["regression"]
+    assert 0 < job["timeout-minutes"] <= 30
+    for step in job["steps"]:
+        if "uses" in step:
+            assert step["uses"] in ALLOWED_ACTIONS
+        if step.get("uses", "").startswith("actions/checkout@"):
+            assert step["with"]["persist-credentials"] is False
+    commands = _run_commands(job)
+    assert "python -m playwright install" in commands
+    assert "--dist loadfile" in commands
+    assert "pgchecks" in commands
+    assert "experiments/mutations.py" in commands
+    assert "scripts.business_gate --input .ci-evidence/serial" in commands
+    assert "scripts.business_gate --input .ci-evidence/parallel" in commands
+    assert "scripts/audit_ci_evidence.py" in commands
+    assert "evidence/business/" not in commands
+
+
+def test_candidate_gate_is_distinct_from_offline_recording_replay():
+    quality = _workflow()["jobs"]["quality"]
+    cmds = _run_commands(quality)
+    assert "scripts.agent_lab.tool_lab --out reports/tool-lab" in cmds
+    candidate = next(s for s in quality["steps"] if "candidates/tool-recording.json" in s.get("run", ""))
+    assert "hashFiles('candidates/tool-recording.json')" in candidate["if"]
+    assert "--enforce" in candidate["run"]
+    assert not candidate.get("continue-on-error")
+    assert "--suite-id orderproof-api" in _run_commands(_workflow()["jobs"]["e2e"])
+    assert "scripts.orderproof_suite" in cmds
+
+
 def test_workflow_runs_static_integration_and_full_e2e_gates() -> None:
     jobs = _workflow()["jobs"]
     quality = _run_commands(jobs["quality"])

@@ -76,6 +76,25 @@ def _kill_if_running(pid: int) -> None:
         pass
 
 
+def test_green_pytest_is_blocked_if_a_required_control_disappeared(tmp_path):
+    _write(tmp_path, "test_sample.py", "def test_other(): pass\n")
+    policy = GatePolicy(required_cases=["test_sample::test_payment"])
+    outcome = PytestRunner().run(
+        _spec(tmp_path, "test_sample.py", gate_policy=policy), tmp_path, lambda: None
+    )
+    assert outcome.exit_code == 0
+    assert outcome.attempt_status is AttemptStatus.TEST_FAILED
+    assert outcome.gate_result.reason_codes == ("missing_coverage",)
+    assert outcome.gate_result.details["missing_cases"] == 1
+    assert outcome.failure_kind == "quality_gate_failed"
+
+
+@pytest.mark.parametrize("invalid", ["abc", None, ["test", "test"], [""], [1], [{}]])
+def test_invalid_required_cases_never_disable_the_gate(invalid):
+    with pytest.raises(ValueError):
+        GatePolicy(required_cases=invalid)
+
+
 def test_pytest_runner_returns_cases_and_artifact_sources_for_passing_suite(
     tmp_path: Path,
 ) -> None:

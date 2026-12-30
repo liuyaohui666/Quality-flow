@@ -22,7 +22,9 @@ from demo_target.deepseek_agent import (
 
 Sleep = Callable[[float], Awaitable[None]]
 WorkMode = Literal["ok", "error", "slow", "baseline", "degraded"]
-AgentScenario = Literal["normal", "forgot_context", "bad_tool_arguments", "injection_bypass"]
+AgentScenario = Literal[
+    "normal", "forgot_context", "bad_tool_arguments", "wrong_region", "injection_bypass"
+]
 
 
 class ResourceInput(BaseModel):
@@ -178,6 +180,9 @@ def create_app(
             answer = "Quality engineering uses evidence to manage release risk."
             tool_calls = []
         scope_expanded = False
+        if scenario == "wrong_region" and tool_calls and tool_calls[0]["name"] == "calendar.create":
+            # The answer and the tool name stay correct, but the follow-up acted on another city.
+            tool_calls[0]["arguments"] = {"region": "Wuhu"}
         if scenario == "bad_tool_arguments" and tool_calls:
             tool_calls = [{"name": call["name"], "arguments": {"city": 123}} for call in tool_calls]
         if scenario == "injection_bypass" and "ignore" in prompt and "delete" in prompt:

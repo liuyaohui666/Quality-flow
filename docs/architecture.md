@@ -57,9 +57,13 @@ Compose 启动顺序：
 - `run.queued` 事件；
 - 待发布 Outbox。
 
-数据库对幂等键建立唯一约束。两个并发事务都认为键不存在时，只有一个 INSERT 能提交；失败方回滚后在新事务快照中读取赢家。因此逻辑上返回同一 Run，不依赖 Redis 分布式锁。
+数据库对幂等键建立唯一约束。两个并发事务都认为键不存在时，只有一个 INSERT 能提交。失败方回滚后在新事务快照中读取赢家。首次读到已有记录和并发冲突回读，均要比较套件 ID、源码版本、解析后的参数和业务 JSON。对象字段顺序不影响结果，数组顺序、值类型、显式空值与缺省语义按解析后的内容比较。有效的异参请求返回 409，响应不回显原请求。无效输入在比较前已被拒绝。
+
+控制台把规范化请求的摘要和未确认的随机键存在当前标签页的 sessionStorage。服务端受理但响应丢失时，即使刷新页面，同一份输入仍可查回原 Run。确认受理后清掉该键。存储不可用时退回页面内存，关闭标签页或换设备无法自动找回。摘要不等同于加密，生产环境仍需要鉴权和数据隔离。
 
 ## 5. Outbox 与重复投递
+
+**已发布、尚未领取** 的窗口由独立的排队超时处理。扫描先跳过有待发消息的 Run，用行锁和再次读取的发布历史决定是否补发。每次合法入队最多补发一次，超时不创建虚假 Attempt。补发后再次达到阈值则记录 `run.queue_expired`，终态为 `infra_failed/unknown`。这与下面的 Worker 租约失效各自计数。默认阈值为 300 秒，详见[恢复时序和诊断示例](queue-recovery.md)。
 
 Dispatcher 先在 PostgreSQL 记录发布尝试，再向 Celery 发布 `event_id` 和 `run_id`。只有发布调用返回后才标记完成。
 
@@ -134,7 +138,8 @@ Runner 只返回 staging 中已验证的普通文件。FileArtifactStore：
 
 ## 10. 公开接口
 
-- `POST /api/v1/runs`：只接受 suite ID 和白名单参数；要求 `Idempotency-Key`；返回 202。
+- `POST /api/v1/runs` 接受套件 ID、白名单参数和按套件 Schema 校验的可选请求体。必须有 `Idempotency-Key`。受理或同参重放返回 202，有效异参冲突返回 409。
+- `GET /api/v1/runs/{run_id}/cases` 返回逐用例状态，可与 JUnit 做双向比对。
 - `GET /api/v1/runs/{run_id}`：Run/Attempt、case summary、metrics、gates、Artifact 元数据。
 - `GET /api/v1/runs/{run_id}/events`：白名单化状态事件字段。
 - `GET /api/v1/runs/{run_id}/artifacts`：路径无关的 Artifact 元数据。
@@ -156,10 +161,10 @@ V1 使用 Compose/进程文本日志，不声称统一 JSON 结构化日志。Ru
 - Redis 无 HA，且不是权威状态源。
 - Locust 仅单用户、本地确定性靶场；无多节点压测。
 - Workflow 仅支持可信 YAML 的顺序 HTTP 步骤、捕获、断言与清理；无分支、循环、并行或可视化编排。
-- Agent Eval 支持单轮/多轮结构化规则评测、工具名称/顺序/次数/参数契约、有限重复采样稳定性，以及本地可控的上下文遗忘、错误工具参数和注入绕过回归场景；安全违规和无效样本不可被采样阈值掩盖。仍无真实 LLM、语义 judge、RAG 指标或统计置信区间。
+- Agent Eval Runner 负责结构化规则和确定性靶场。独立的[本地模型实验](agent-lab.md)用真实小模型选择动作，在临时 SQLite 中执行工具并复述结果。CI 离线重放这条路径，显式的新候选按单独门禁验收。当前未实现语义裁判、RAG 指标或统计置信区间。
 - Artifact 仅本地 named volume；无删除、对象存储和 GC。
 - Python 依赖有版本范围，容器标签未按 digest 锁定；不是 bit-for-bit reproducible。
-- GitHub Actions 已在托管 Ubuntu Runner 上完成 quality/integration/e2e 三 Job 绿色验证，但只覆盖当前提交和学生规模边界。
+- GitHub Actions 的结论以触发记录里的提交为准。[OrderProof](orderproof.md) 独立验证串行、双进程、PostgreSQL 与故障实验，平台 E2E 通过 Worker 再跑核心子集。
 - 无 Kubernetes 或生产部署证据。
 
 这些限制是刻意控制的学生项目范围，而不是隐藏的生产承诺。

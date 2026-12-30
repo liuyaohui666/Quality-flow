@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="OrderProofPostgres">
+  <testsuite name="pytest" tests="27" errors="0" failures="0" skipped="0" time="28.471" timestamp="2026-12-30T10:53:46.629132+08:00">
+    <testcase classname="pgchecks.test_postgres" name="test_event_replay_before_and_after_delivery" time="6.368" />
+    <testcase classname="pgchecks.test_postgres" name="test_exact_deadline_for_direct_payment[one-second-before]" time="0.674" />
+    <testcase classname="pgchecks.test_postgres" name="test_exact_deadline_for_direct_payment[at-deadline]" time="0.756" />
+    <testcase classname="pgchecks.test_postgres" name="test_exact_deadline_for_direct_payment[one-second-after]" time="0.663" />
+    <testcase classname="pgchecks.test_postgres" name="test_expiry_and_two_consumers_compete_for_one_event[before]" time="0.804" />
+    <testcase classname="pgchecks.test_postgres" name="test_expiry_and_two_consumers_compete_for_one_event[at]" time="0.747" />
+    <testcase classname="pgchecks.test_postgres" name="test_expiry_releases_all_lines_and_coupon_once" time="0.796" />
+    <testcase classname="pgchecks.test_postgres" name="test_late_capture_is_returned_once_without_reviving_order[cancel]" time="0.970" />
+    <testcase classname="pgchecks.test_postgres" name="test_late_capture_is_returned_once_without_reviving_order[expire]" time="1.046" />
+    <testcase classname="pgchecks.test_postgres" name="test_late_capture_is_returned_once_without_reviving_order[wrong-amount]" time="1.020" />
+    <testcase classname="pgchecks.test_postgres" name="test_real_worker_handles_out_of_order_duplicate_and_late_events" time="3.514" />
+    <testcase classname="pgchecks.test_postgres" name="test_reserve_at_exact_threshold" time="0.586" />
+    <testcase classname="pgchecks.test_postgres" name="test_cancel_then_retry_original_key" time="0.773" />
+    <testcase classname="pgchecks.test_postgres" name="test_pay_refund_retries_and_reuse" time="1.062" />
+    <testcase classname="pgchecks.test_postgres" name="test_multiline_pricing_reorder_and_refund" time="0.793" />
+    <testcase classname="pgchecks.test_postgres" name="test_one_short_line_rolls_back_all_other_skus" time="0.505" />
+    <testcase classname="pgchecks.test_postgres" name="test_opposite_item_order_across_guests_has_one_winner" time="0.412" />
+    <testcase classname="pgchecks.test_postgres" name="test_user_scoped_key_coupon_and_ownership" time="0.924" />
+    <testcase classname="pgchecks.test_postgres" name="test_concurrent_redelivery_of_one_notification" time="0.544" />
+    <testcase classname="pgchecks.test_postgres" name="test_coupon_has_one_winner_with_stock_for_both" time="0.356" />
+    <testcase classname="pgchecks.test_postgres" name="test_duplicate_callbacks_and_refunds" time="0.569" />
+    <testcase classname="pgchecks.test_postgres" name="test_last_unit_has_one_winner" time="0.546" />
+    <testcase classname="pgchecks.test_postgres" name="test_one_payment_id_cannot_pay_two_orders" time="0.454" />
+    <testcase classname="pgchecks.test_postgres" name="test_parallel_same_key_returns_one_order" time="0.414" />
+    <testcase classname="pgchecks.test_postgres" name="test_pay_versus_cancel_has_two_valid_outcomes" time="0.533" />
+    <testcase classname="pgchecks.test_postgres" name="test_blocked_book_does_not_block_another_guest_buying_a_pen" time="0.490" />
+    <testcase classname="pgchecks.test_postgres" name="test_postgres_audit_detects_offsetting_rows" time="1.997" />
+  </testsuite>
+</testsuites>

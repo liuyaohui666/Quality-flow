@@ -24,6 +24,7 @@ def test_running_run_can_return_to_queue_for_controlled_retry() -> None:
     ("current", "next_status"),
     [
         (RunStatus.QUEUED, RunStatus.RUNNING),
+        (RunStatus.QUEUED, RunStatus.INFRA_FAILED),
         (RunStatus.RUNNING, RunStatus.COMPLETED),
         (RunStatus.RUNNING, RunStatus.INFRA_FAILED),
         (RunStatus.RUNNING, RunStatus.TIMED_OUT),
@@ -33,6 +34,12 @@ def test_run_allows_only_declared_transitions(
     current: RunStatus, next_status: RunStatus
 ) -> None:
     ensure_run_transition(current, next_status)
+
+
+@pytest.mark.parametrize("target", [RunStatus.COMPLETED, RunStatus.TIMED_OUT])
+def test_unclaimed_run_cannot_report_a_runner_result(target: RunStatus) -> None:
+    with pytest.raises(InvalidStateTransition):
+        ensure_run_transition(RunStatus.QUEUED, target)
 
 
 @pytest.mark.parametrize(

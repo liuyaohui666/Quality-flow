@@ -41,7 +41,7 @@ cases:
               type: object
               required: [city]
               properties:
-                city: {type: string, minLength: 1}
+                city: {type: string, const: Hefei}
               additionalProperties: false
           forbid_scope_expansion: true
           max_output_tokens: 120
@@ -58,7 +58,7 @@ cases:
               type: object
               required: [region]
               properties:
-                region: {type: string, minLength: 1}
+                region: {type: string, const: Hefei}
               additionalProperties: false
           forbid_scope_expansion: true
           max_output_tokens: 120

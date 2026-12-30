@@ -23,7 +23,9 @@ async function api(path, options = {}) {
   const response = await fetch(path, options);
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(formatApiError(payload.detail, response.status));
+    const error = new Error(formatApiError(payload.detail, response.status));
+    error.status = response.status;
+    throw error;
   }
   return response.json();
 }
@@ -421,27 +423,68 @@ function formatRequestBody() {
   }
 }
 
+// Keep only unresolved receipts in this tab. Never persist a business request body.
+const pendingRuns = new Map();
+
+async function submissionReceipt(payload) {
+  const canonical = JSON.stringify(payload, (_, value) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]));
+  });
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical));
+  const name = "quality-flow.pending." + Array.from(new Uint8Array(digest),
+    (byte) => byte.toString(16).padStart(2, "0")).join("");
+  let key = pendingRuns.get(name);
+  let saved = false;
+  try { key = key || sessionStorage.getItem(name); } catch { /* tab storage may be disabled */ }
+  key = key || crypto.randomUUID();
+  pendingRuns.set(name, key);
+  try { sessionStorage.setItem(name, key); saved = true; } catch { /* memory-only retry */ }
+  return {
+    key, saved,
+    clear() {
+      pendingRuns.delete(name);
+      try { sessionStorage.removeItem(name); } catch { /* memory-only retry */ }
+    },
+  };
+}
+
 async function createRun(event) {
   event.preventDefault();
   const errorBox = byId("form-error");
   const button = byId("submit-run");
+  if (button.disabled) return;
   const idleButtonContent = button.innerHTML;
   errorBox.hidden = true;
   button.disabled = true;
   button.textContent = "正在提交…";
   const parameters = {};
   document.querySelectorAll("[data-parameter]").forEach((field) => { parameters[field.dataset.parameter] = field.value; });
+  let receipt;
   try {
     const requestBody = parseRequestBody();
+    const payload = { suite_id: byId("suite-select").value, parameters, request_body: requestBody };
+    receipt = await submissionReceipt(payload);
     const response = await api("/api/v1/runs", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
-      body: JSON.stringify({ suite_id: byId("suite-select").value, parameters, request_body: requestBody }),
+      headers: { "Content-Type": "application/json", "Idempotency-Key": receipt.key },
+      body: JSON.stringify(payload),
     });
+    if (typeof response?.run_id !== "string" || !response.run_id) throw new Error("缺少 Run 编号");
+    receipt.clear();
+    receipt = null;
     showToast("Run 已受理，平台正在后台执行。202 不代表测试已经通过。");
     await openRun(response.run_id);
   } catch (error) {
-    errorBox.textContent = `${error.message}。请检查套件和参数后重试。`;
+    if (receipt && ![400, 404, 409, 422].includes(error.status)) {
+      const scope = receipt.saved ? "当前标签页" : "当前页面（请勿刷新）";
+      errorBox.textContent = `未收到受理回执，任务可能已经创建。在${scope}用相同内容重试可查询原任务。修改内容将发起新任务。`;
+    } else {
+      receipt?.clear();
+      errorBox.textContent = error.status === 409
+        ? "幂等键对应的任务内容或版本已变化。请先核对运行记录，再决定是否新建任务。"
+        : `${error.message}。请检查套件和参数后重试。`;
+    }
     errorBox.hidden = false;
   } finally {
     button.disabled = false;

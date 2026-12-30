@@ -40,6 +40,17 @@ class GatePolicy:
     max_error_rate: float | None = None
     max_p95_ms: float | None = None
     min_requests: int | None = None
+    required_cases: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        cases = self.required_cases
+        if (
+            not isinstance(cases, (list, tuple))
+            or any(not isinstance(node, str) or not node.strip() for node in cases)
+            or len(cases) != len(set(cases))
+        ):
+            raise ValueError("required_cases must be a sequence of distinct case IDs")
+        object.__setattr__(self, "required_cases", tuple(cases))
 
 
 @dataclass(frozen=True)
@@ -197,7 +208,11 @@ class SuiteRegistry:
             raise SuiteRegistryError(f"Suite {suite_id!r} gate_policy must be a mapping")
         try:
             gate_policy = GatePolicy(**gate_data)
-        except TypeError as error:
+            if "required_cases" in gate_data and (
+                runner_type != "pytest" or not gate_policy.required_cases
+            ):
+                raise ValueError("required_cases needs a non-empty pytest inventory")
+        except (TypeError, ValueError) as error:
             raise SuiteRegistryError(f"Suite {suite_id!r} has an invalid gate_policy") from error
 
         retry_policy = SuiteRegistry._parse_retry_policy(

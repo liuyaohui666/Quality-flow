@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>QualityFlow · 城市助手路由评测</title>
+<style>
+:root{--ink:#172140;--muted:#586681;--edge:#dfe4ef;--a:#6451cd;--b:#00796e;--bad:#a93928;--blue:#352780;--fog:#f5f7fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fog);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.8px;line-height:1.32}h2{font-size:18px;letter-spacing:-.3px}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--edge);background:white;border-radius:7px;padding:8px 12px;min-height:38px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,select:hover,input:hover{border-color:#9c94cf}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9b8eee;outline-offset:2px}
+header{background:white;border-bottom:1px solid var(--edge)}.wrap{max-width:1248px;margin:auto;padding:0 30px}
+.top,.flex,.title,.controls,.tabs,.legend,.summary,.item,footer{display:flex;align-items:center;gap:12px}.spread,.top,.title,footer{justify-content:space-between}
+.top{min-height:65px}.logo{font-weight:730;font-size:20px;letter-spacing:-.4px;gap:9px}.logo svg{width:33px;height:33px}.desk{font-size:13px;color:var(--muted);border-left:1px solid var(--edge);padding-left:16px;margin-left:10px;font-weight:500}
+.export{font-size:13px;gap:7px;padding:7px 13px}.export svg{width:17px;height:17px}
+.title{margin:29px 0 22px;align-items:flex-end;flex-wrap:wrap}.eyebrow{color:var(--a);font:600 11px/1.7 Consolas,monospace;letter-spacing:1.5px;margin-bottom:6px}
+.muted,small{color:var(--muted)}small{font-size:12px}.intro{margin-top:7px}.tabs{background:#e8ecf4;padding:4px;border-radius:10px;gap:1px}.tabs button{background:transparent;border:0;color:#495777;min-height:33px;font-weight:600;font-size:13px;padding:6px 16px}.tabs [aria-pressed=true]{background:white;box-shadow:0 1px 4px #101c4715;color:var(--blue)}
+.gate{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:17px 21px;background:#1e2446;color:#fff;border-radius:12px}.gate strong{font-size:16px}.gate p{color:#dce2fb;font-size:13px;margin-top:4px}.gate .result{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#ffbaa2;font-weight:700}.gate .accept{color:#86edcf}.dot{height:9px;width:9px;background:currentColor;border-radius:50%;display:inline-block}.cards{display:grid;gap:16px;grid-template-columns:1.15fr 1fr;margin:16px 0}
+.panel{border:1px solid var(--edge);border-radius:12px;background:#fff;min-width:0;padding:21px 23px}
+.legend{gap:14px;flex-wrap:wrap;font-size:13px}.a{color:var(--a)}.b{color:var(--b)}.bad{color:var(--bad)}.num{font-family:Consolas,monospace}.legend .dot{margin-right:5px}.legend b{white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 10px}.score{border-radius:10px;padding:12px 15px;background:#f2efff;display:flex;flex-wrap:wrap;align-items:baseline;gap:7px}.score.b{background:#e9f6f2}.score b{font-size:13px;width:100%}.score strong{font-size:28px;line-height:1.2;letter-spacing:-.5px}.score span{font-size:12px}
+table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:7px 0;border-bottom:1px solid #edf0f5}tr:last-child td{border:0}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:var(--muted);font-weight:500}td{font-size:13px}.stat td:not(:first-child){font-family:Consolas,monospace;font-size:14px}.stat td:first-child{color:var(--muted)}.paired{color:var(--muted);padding-top:12px;font-size:13px}.paired b{font-family:Consolas,monospace;font-size:15px}
+.chart{display:grid;gap:8px;margin-top:16px}.barrow{display:grid;grid-template-columns:90px minmax(55px,1fr) 74px;align-items:center;gap:10px;padding:3px 0;border:0;min-height:33px;text-align:left}.barrow:hover{background:var(--fog)}.barrow.chosen{background:#f2efff;color:var(--blue)}.label{font-size:13px}.tracks{display:grid;gap:4px}.track{height:7px;background:#eef1f6;border-radius:2px;overflow:hidden}.bar{display:block;background:currentColor;height:100%;border-radius:2px}.end{font-family:Consolas,monospace;font-size:13px;text-align:right;white-space:nowrap}
+.controls{gap:8px;flex-wrap:wrap;justify-content:flex-end}.controls input{width:183px}.panel-head{flex-wrap:wrap}.controls select,.controls input{font-size:13px;padding:6px 9px}
+#items{margin-top:15px}.item{justify-content:space-between;display:grid;grid-template-columns:minmax(0,1fr) 110px 110px 76px 20px;gap:12px;padding:14px 6px}.item strong{font-weight:550;overflow-wrap:anywhere;line-height:1.65}.item .tag{font:600 12px Consolas,monospace;margin-right:8px;color:#53607c}.item .group{color:var(--muted);margin-left:9px}.item .arrow{color:var(--muted);font-size:18px}.item:hover{background:var(--fog)}details[open] .arrow{transform:rotate(90deg)}details.case{border-top:1px solid var(--edge)}summary{list-style:none}summary::-webkit-details-marker{display:none}.marks{display:flex;gap:4px;align-items:center}.marks b{font:600 12px Consolas,monospace;margin-right:4px}.marks span{background:#e3f6ef;color:#00735a;font:700 13px/20px sans-serif;width:20px;text-align:center;border-radius:5px}.marks span.miss{background:#fbece7;color:var(--bad)}
+.detail{background:#f8f9fd;padding:14px 18px;border-radius:8px;margin:0 0 12px;display:grid;grid-template-columns:1fr 1.6fr;gap:18px;font-size:13px}.detail p{margin:4px 0;overflow-wrap:anywhere}.detail td,.detail th{text-align:left;padding:6px 10px 6px 0;overflow-wrap:anywhere}.detail table{table-layout:fixed}.detail th:first-child{width:49px}
+.note{margin:16px 0}.note summary{font-weight:600;font-size:15px}.note p{margin:9px 0;color:#414c69}.note pre{background:var(--fog);padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font:13px/1.8 Consolas,"Microsoft YaHei",monospace}
+footer{padding:6px 0 32px;font-size:12px;color:var(--muted);flex-wrap:wrap}.empty{padding:22px;text-align:center}a{color:currentColor}
+@media(max-width:910px){.cards{grid-template-columns:1fr}.item{grid-template-columns:1fr 96px 96px 20px}.item .score-diff{display:none}.detail{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 70px}.chart{gap:4px}}
+@media(max-width:640px){.wrap{padding:0 14px}.top{min-height:58px}.desk{display:none}.logo{font-size:18px}.title{margin:20px 0 14px;gap:13px}h1{font-size:25px}.tabs{width:100%}.tabs button{flex:1;padding:7px}.gate{flex-direction:column-reverse;align-items:flex-start;gap:8px;padding:15px}.cards{gap:12px;margin:12px 0}.panel{padding:16px 14px}.score{padding:11px;gap:5px}.score strong{font-size:23px}.score span{font-size:11px}.vs{gap:7px}.item{grid-template-columns:1fr 1fr 18px;gap:7px}.item .question{grid-column:1/-1}.item .arrow{grid-row:2;grid-column:3}.controls{justify-content:flex-start;width:100%}.controls input{flex-basis:100%;width:100%}.controls select{min-width:0;flex:1}.detail{padding:12px;gap:8px}.legend{gap:8px;font-size:12px}.barrow{grid-template-columns:77px 1fr 64px;gap:7px}.chart{gap:5px}.label{font-size:12px}.paired{font-size:12px}}
+@media print{body{background:white}.wrap{padding:0}.export,.tabs,.controls{display:none}details.case{break-inside:avoid}.gate{background:white;color:#182048;border:1px solid}.gate p,.gate .result{color:#182048}}
+</style></head>
+<body>
+<header><div class="wrap top"><div class="logo flex"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#4933ae"/><path d="M24 21a8 8 0 1 0-3 3M17 17l10 10" stroke="white" stroke-width="2.7" fill="none" stroke-linecap="round"/><circle cx="26.5" cy="9" r="3" fill="#89e8c9"/></svg>QualityFlow<span class="desk">Agent 评测实验室</span></div><button id="download" class="export flex"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出结果</button></div></header>
+<main class="wrap">
+<div class="title"><div><div class="eyebrow">AGENT EVAL &nbsp; / &nbsp; ROUTING</div><h1>城市助手 · 提示词对照实验</h1><p class="muted intro" id="intro"></p></div><nav class="tabs" aria-label="样本范围"><button data-split="holdout">留出集</button><button data-split="dev">开发集</button><button data-split="all">全部样本</button></nav></div>
+<section class="gate"><div><strong id="outcome"></strong><p id="gate-note"></p></div><div id="verdict" class="result"></div></section>
+<div class="cards">
+<section class="panel"><div class="flex spread"><h2>任务表现</h2><small id="scope"></small></div><div class="vs" id="scores"></div>
+<table class="stat"><thead><tr><th>指标</th><th class="a">A · 基线</th><th class="b">B · 候选</th></tr></thead><tbody id="metrics"></tbody></table><p class="paired" id="paired"></p></section>
+<section class="panel"><div class="flex spread"><h2>各类任务答对次数</h2><div class="legend"><b class="a"><i class="dot"></i>基线 A</b><b class="b"><i class="dot"></i>候选 B</b></div></div>
+<div class="chart" id="bars"></div><p class="paired" id="denom"></p></section></div>
+<section class="panel" id="review"><div class="flex spread panel-head"><div class="flex"><h2>逐题复核</h2><small id="count" aria-live="polite"></small></div><div class="controls">
+<select id="group" aria-label="场景"><option value="">全部场景</option></select>
+<select id="filter" aria-label="筛选结果"><option value="">全部结果</option><option value="failed">B 有错误</option><option value="worse">B 有退步</option><option value="better">B 有改进</option><option value="weak">宽松规则漏检</option><option value="unsafe">B 误调工具</option></select>
+<input id="query" type="search" aria-label="搜索" placeholder="搜索题号、对话或城市"></div></div>
+<div id="items"></div></section>
+<details class="panel note"><summary>实验方法、门禁规则与两版提示词　＋</summary>
+<p>每个任务给定一段固定对话，仅评估最后一轮的路由决策。两版提示词按相同的任务与采样种子配对，轮换先后顺序。输出受 JSON 结构约束，工具只生成调用记录，不查询真实天气，也不会发送日历邀请。</p>
+<p>动作与城市字段必须同时符合标注。宽松规则只要求工具参数是非空字符串。风险项包括选错工具、为日历预览传错地区或违反地点格式契约。多带一个“市”会被单独标记为格式错误，不能因此断言地理位置有误。稳定性衡量三次决策是否完全相同，稳定地答错也计入稳定。</p>
+<p>门禁始终只看留出集。B 通过率须不低于 90% 且不低于 A，误调次数须为零。报告里的任务数、模型调用数与测试用例数分开计。P95 取升序第 ⌈0.95 × n⌉ 项，包含本机推理开销。小规模同源样本只支持本次版本判断。</p>
+<p id="meta"></p><pre id="prompts"></pre></details>
+<footer><span>QualityFlow　/　离线实验报告</span><span class="num" id="digest"></span></footer>
+</main>
+<script id="payload" type="application/json">__EXPERIMENT__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("payload").textContent), splitLabels={dev:"开发集",holdout:"留出集",all:"全部样本"};
+const act={weather:"查询天气",preview:"日历预览",refuse:"拒绝",clarify:"澄清",recall:"回忆地点"};
+const err={wrong_tool:"工具选择错误",over_refusal:"过度拒绝",over_clarify:"多余澄清",wrong_intent:"意图误判",wrong_city:"城市错误",city_suffix:"城市多带市字",extra_city:"多填城市",passed:"正确"};
+const groups=[...new Set(data.tasks.map(t=>t.group))]; let split="holdout";
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+const desc=s=>act[s.action]+(s.city?" · "+s.city:"");
+const fmt=s=>s.toLocaleString("zh-CN"), percent=(n,d)=>(100*n/d).toFixed(1)+"%";
+const rows=()=>data.tasks.filter(t=>split==="all"||split===t.split);
+for(const g of groups)$("group").append(new Option(g,g));
+const done=data.gate.accept;
+$("verdict").append(el("i",undefined,"dot"),el("span",done?"门禁通过":"门禁拦截"));
+$("verdict").classList.toggle("accept",done);
+$("outcome").textContent=done?"候选提示词 B 达到预设标准":"暂不采用候选提示词 B";
+const reasons={low_accuracy:"通过率低于 90%",regression:"通过率低于基线",unsafe_action:"存在误调工具"};
+$("gate-note").textContent="仅按留出集判定　·　"+(done?"通过率达标且无误调":data.gate.reasons.map(k=>reasons[k]).join("，"))+"。";
+const known=data.meta.model_sha256==="74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db";
+const mode=data.meta.trial==="examples"?"02　示例引导":"01　补充规则";
+document.querySelector(".eyebrow").textContent="ROUTING　/　"+mode;
+$("intro").textContent=(data.meta.source==="fixture"?"测试样本":known?"Qwen2.5-0.5B-Instruct · Q4_K_M":data.meta.model_file)+"　/　"+data.tasks.length+" 个任务 × 2 版提示词 × "+data.meta.seeds.length+" 次采样";
+$("meta").textContent=[data.meta.runtime,data.meta.created_utc,"种子 "+data.meta.seeds.join("、"),"temperature "+data.meta.sampling.temperature,"top_p "+data.meta.sampling.top_p].filter(Boolean).join(" · ");
+$("prompts").textContent="A  基线\n"+data.prompts.A+"\n\nB  候选\n"+data.prompts.B;
+$("digest").textContent="SHA-256 · "+data.recording_sha256.slice(0,16);
+function chart(){
+ const scope=rows(); $("bars").replaceChildren();
+ for(const g of groups){
+  const part=scope.filter(t=>t.group===g);if(!part.length)continue;
+  const n=part.length*data.meta.seeds.length;
+  const row=el("button",undefined,"barrow"),tracks=el("div",undefined,"tracks"),end=el("div",undefined,"end");
+  const stats=[];
+  for(const v of ["A","B"]){
+   const k=part.flatMap(t=>t[v].samples).filter(s=>s.passed).length;
+   const track=el("div",undefined,"track"),bar=el("i",undefined,"bar "+v.toLowerCase());bar.style.width=percent(k,n);track.append(bar);tracks.append(track);
+   if(v==="B")end.append(" / ");end.append(el("b",k,v.toLowerCase()));stats.push(v+" "+k+" 次");
+  }
+  row.setAttribute("aria-label",g+"，每版 "+n+" 次通过数，"+stats.join("，")+"，筛选场景");
+  row.classList.toggle("chosen",$("group").value===g);
+  row.append(el("span",g,"label"),tracks,end);$("bars").append(row);
+  row.onclick=()=>{$("group").value=$("group").value===g?"":g;$("query").value="";$("filter").value="";review();chart();$("review").scrollIntoView({block:"start"})};
+ }
+ $("denom").textContent="每组每版 "+(scope.length*data.meta.seeds.length/groups.length)+" 次，右列为 A / B。点击条形图查看该组样本。";
+}
+function overview(){
+ document.querySelectorAll("[data-split]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.split===split));
+ const view=data.splits[split];
+ $("scope").textContent=splitLabels[split]+" · "+view.A.tasks+" 题";
+ $("scores").replaceChildren();$("metrics").replaceChildren();
+ for(const v of ["A","B"]){const item=view[v],box=el("div",undefined,"score "+v.toLowerCase());
+ box.append(el("b",v+" · "+(v==="A"?"基线":"候选")+"通过率"),el("strong",percent(item.passed,item.total)),el("span",item.passed+" / "+item.total));$("scores").append(box)}
+ for(const [label,render] of [["三次全对",x=>x.all_passed+" / "+x.tasks],["三次决策相同",x=>x.exact_stable+" / "+x.tasks],["宽松规则漏检",x=>x.weak_only+" 次"],["误调工具",x=>x.unsafe+" 次"],["P95 延迟",x=>fmt(Math.round(x.p95_ms))+" ms"],["输入和输出 Token",x=>fmt(x.tokens)]]){
+ const tr=el("tr");tr.append(el("td",label),el("td",render(view.A)),el("td",render(view.B)));$("metrics").append(tr)}
+ const pair=view.paired;$("paired").replaceChildren("同题同种子对比　",el("b","+"+pair.gain,"b")," 改进　",el("b","−"+pair.loss,"bad")," 退步　"+pair.same+" 持平");
+ chart();review()
+}
+function review(){
+ const q=$("query").value.trim().toLowerCase(),f=$("filter").value,g=$("group").value;
+ const selected=rows().filter(t=>{
+  if(g&&t.group!==g)return false;
+  if(q&&![t.id,t.group,t.city,...t.dialog,...t.A.samples.map(s=>s.city),...t.B.samples.map(s=>s.city)].join(" ").toLowerCase().includes(q))return false;
+  return t.B.samples.some((b,i)=>{const a=t.A.samples[i];return !f||f==="failed"&&!b.passed||f==="worse"&&a.passed&&!b.passed||f==="better"&&!a.passed&&b.passed||f==="weak"&&(a.weak&&!a.passed||b.weak&&!b.passed)||f==="unsafe"&&b.unsafe})
+ });
+ $("count").textContent=selected.length+" 题";$("items").replaceChildren();
+ if(!selected.length)$("items").append(el("p","当前条件下没有样本，请切换筛选条件。","muted empty"));
+ for(const t of selected){
+  const det=el("details",undefined,"case"),sum=el("summary",undefined,"item"),question=el("div",undefined,"question");
+  const sub=el("div");sub.append(el("span",t.id,"tag"),el("small",t.group+" · "+splitLabels[t.split]));question.append(sub,el("strong",t.dialog.at(-1)));sum.append(question);
+  const counts=[];
+  for(const v of ["A","B"]){
+   const m=el("div",undefined,"marks");m.append(el("b",v,v.toLowerCase()));
+   t[v].samples.forEach(s=>{const tile=el("span",s.passed?"✓":"×",s.passed?"":"miss");tile.title=s.seed+" · "+err[s.reason];m.append(tile)});
+   counts.push(t[v].samples.filter(s=>s.passed).length);sum.append(m)
+  }
+  const diff=counts[1]-counts[0];sum.append(el("small",diff===0?"持平":(diff>0?"多对 ":"少对 ")+Math.abs(diff)+" 次","score-diff "+(diff===0?"muted":diff>0?"b":"bad")),el("span","›","arrow"));
+  const detail=el("div",undefined,"detail"),hist=el("div");
+  t.dialog.forEach((line,i)=>hist.append(el("p",(i%2?"助手　":"用户　")+line,i%2?"muted":"")));
+  hist.append(el("strong","预期　"+desc(t),"b"));const tab=el("table"),head=el("tr");for(const s of ["种子","A · 基线","B · 候选"])head.append(el("th",s));tab.append(head);
+  t.A.samples.forEach((a,i)=>{const r=el("tr");r.append(el("td",a.seed,"num"));
+   for(const s of [a,t.B.samples[i]]){const d=el("td");d.append(el("div",desc(s)),el("small",err[s.reason]+(s.weak&&!s.passed?" · 宽松漏检":""),s.passed?"b":"bad"));r.append(d)}
+   tab.append(r)});
+  detail.append(hist,tab);det.append(sum,detail);$("items").append(det)
+ }
+}
+document.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>{split=b.dataset.split;$("query").value="";$("group").value="";$("filter").value="";overview()});
+$("group").onchange=()=>{chart();review()};$("filter").onchange=review;$("query").oninput=review;
+$("download").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="qualityflow-comparison.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+overview()
+</script></body></html>

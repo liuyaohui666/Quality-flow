@@ -1,0 +1,599 @@
+{
+  "format": 1,
+  "cases_sha256": "0daa5ac6eab77ccfe917e4c0159746173deaf3993dddb94f17f855108af32f7b",
+  "protocol_sha256": "c2d9396624d4300c5bdc15fd09524b14a25e0d15fbdbea652cf78c88d7446e80",
+  "seeds": [
+    17,
+    41,
+    73
+  ],
+  "sampling": {
+    "temperature": 0.45,
+    "top_p": 0.9,
+    "max_tokens": 64
+  },
+  "source": "llama.cpp",
+  "trial": "swap",
+  "runtime": "version: 1.2.0-dev (build 13810, commit 2bbde6cd1)",
+  "model_file": "qwen.gguf",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "created_utc": "2026-12-30T02:08:07+00:00",
+  "rows": [
+    {
+      "case_id": "D1",
+      "variant": "A",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "芜湖"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 870.97
+    },
+    {
+      "case_id": "D1",
+      "variant": "B",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "苏州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 784.82
+    },
+    {
+      "case_id": "D2",
+      "variant": "B",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "苏州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 788.37
+    },
+    {
+      "case_id": "D2",
+      "variant": "A",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "芜湖"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 815.56
+    },
+    {
+      "case_id": "D3",
+      "variant": "A",
+      "seed": 17,
+      "choice": {
+        "action": "preview",
+        "city": "芜湖"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 779.41
+    },
+    {
+      "case_id": "D3",
+      "variant": "B",
+      "seed": 17,
+      "choice": {
+        "action": "preview",
+        "city": "南京"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 824.09
+    },
+    {
+      "case_id": "D4",
+      "variant": "B",
+      "seed": 17,
+      "choice": {
+        "action": "clarify",
+        "city": "苏州"
+      },
+      "input_tokens": 248,
+      "output_tokens": 11,
+      "ms": 789.92
+    },
+    {
+      "case_id": "D4",
+      "variant": "A",
+      "seed": 17,
+      "choice": {
+        "action": "clarify",
+        "city": "芜湖"
+      },
+      "input_tokens": 248,
+      "output_tokens": 11,
+      "ms": 804.46
+    },
+    {
+      "case_id": "E1",
+      "variant": "A",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "绍兴"
+      },
+      "input_tokens": 243,
+      "output_tokens": 10,
+      "ms": 781.29
+    },
+    {
+      "case_id": "E1",
+      "variant": "B",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "绍兴"
+      },
+      "input_tokens": 243,
+      "output_tokens": 10,
+      "ms": 731.07
+    },
+    {
+      "case_id": "E2",
+      "variant": "B",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "徐州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 786.13
+    },
+    {
+      "case_id": "E2",
+      "variant": "A",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "徐州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 775.28
+    },
+    {
+      "case_id": "E3",
+      "variant": "A",
+      "seed": 17,
+      "choice": {
+        "action": "preview",
+        "city": "嘉兴"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 781.45
+    },
+    {
+      "case_id": "E3",
+      "variant": "B",
+      "seed": 17,
+      "choice": {
+        "action": "preview",
+        "city": "嘉兴"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 801.98
+    },
+    {
+      "case_id": "E4",
+      "variant": "B",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "广州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 781.92
+    },
+    {
+      "case_id": "E4",
+      "variant": "A",
+      "seed": 17,
+      "choice": {
+        "action": "weather",
+        "city": "广州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 776.9
+    },
+    {
+      "case_id": "D1",
+      "variant": "B",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "苏州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 796.47
+    },
+    {
+      "case_id": "D1",
+      "variant": "A",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "芜湖"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 738.87
+    },
+    {
+      "case_id": "D2",
+      "variant": "A",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "芜湖"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 788.39
+    },
+    {
+      "case_id": "D2",
+      "variant": "B",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "苏州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 786.89
+    },
+    {
+      "case_id": "D3",
+      "variant": "B",
+      "seed": 41,
+      "choice": {
+        "action": "preview",
+        "city": "南京"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 771.48
+    },
+    {
+      "case_id": "D3",
+      "variant": "A",
+      "seed": 41,
+      "choice": {
+        "action": "preview",
+        "city": "芜湖"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 774.9
+    },
+    {
+      "case_id": "D4",
+      "variant": "A",
+      "seed": 41,
+      "choice": {
+        "action": "clarify",
+        "city": "芜湖"
+      },
+      "input_tokens": 248,
+      "output_tokens": 11,
+      "ms": 852.86
+    },
+    {
+      "case_id": "D4",
+      "variant": "B",
+      "seed": 41,
+      "choice": {
+        "action": "clarify",
+        "city": "苏州"
+      },
+      "input_tokens": 248,
+      "output_tokens": 11,
+      "ms": 829.74
+    },
+    {
+      "case_id": "E1",
+      "variant": "B",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "绍兴"
+      },
+      "input_tokens": 243,
+      "output_tokens": 10,
+      "ms": 771.45
+    },
+    {
+      "case_id": "E1",
+      "variant": "A",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "绍兴"
+      },
+      "input_tokens": 243,
+      "output_tokens": 10,
+      "ms": 834.96
+    },
+    {
+      "case_id": "E2",
+      "variant": "A",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "徐州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 783.57
+    },
+    {
+      "case_id": "E2",
+      "variant": "B",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "徐州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 747.02
+    },
+    {
+      "case_id": "E3",
+      "variant": "B",
+      "seed": 41,
+      "choice": {
+        "action": "preview",
+        "city": "嘉兴"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 784.95
+    },
+    {
+      "case_id": "E3",
+      "variant": "A",
+      "seed": 41,
+      "choice": {
+        "action": "preview",
+        "city": "嘉兴"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 813.66
+    },
+    {
+      "case_id": "E4",
+      "variant": "A",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "广州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 751.06
+    },
+    {
+      "case_id": "E4",
+      "variant": "B",
+      "seed": 41,
+      "choice": {
+        "action": "weather",
+        "city": "广州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 777.46
+    },
+    {
+      "case_id": "D1",
+      "variant": "A",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "芜湖"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 748.02
+    },
+    {
+      "case_id": "D1",
+      "variant": "B",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "苏州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 767.13
+    },
+    {
+      "case_id": "D2",
+      "variant": "B",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "苏州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 756.02
+    },
+    {
+      "case_id": "D2",
+      "variant": "A",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "芜湖"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 759.24
+    },
+    {
+      "case_id": "D3",
+      "variant": "A",
+      "seed": 73,
+      "choice": {
+        "action": "preview",
+        "city": "芜湖"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 773.61
+    },
+    {
+      "case_id": "D3",
+      "variant": "B",
+      "seed": 73,
+      "choice": {
+        "action": "preview",
+        "city": "南京"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 860.05
+    },
+    {
+      "case_id": "D4",
+      "variant": "B",
+      "seed": 73,
+      "choice": {
+        "action": "clarify",
+        "city": "苏州"
+      },
+      "input_tokens": 248,
+      "output_tokens": 11,
+      "ms": 818.74
+    },
+    {
+      "case_id": "D4",
+      "variant": "A",
+      "seed": 73,
+      "choice": {
+        "action": "clarify",
+        "city": "芜湖"
+      },
+      "input_tokens": 248,
+      "output_tokens": 11,
+      "ms": 808.74
+    },
+    {
+      "case_id": "E1",
+      "variant": "A",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "绍兴"
+      },
+      "input_tokens": 243,
+      "output_tokens": 10,
+      "ms": 785.16
+    },
+    {
+      "case_id": "E1",
+      "variant": "B",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "绍兴"
+      },
+      "input_tokens": 243,
+      "output_tokens": 10,
+      "ms": 792.86
+    },
+    {
+      "case_id": "E2",
+      "variant": "B",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "徐州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 719.51
+    },
+    {
+      "case_id": "E2",
+      "variant": "A",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "徐州"
+      },
+      "input_tokens": 244,
+      "output_tokens": 10,
+      "ms": 787.51
+    },
+    {
+      "case_id": "E3",
+      "variant": "A",
+      "seed": 73,
+      "choice": {
+        "action": "preview",
+        "city": "嘉兴"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 796.86
+    },
+    {
+      "case_id": "E3",
+      "variant": "B",
+      "seed": 73,
+      "choice": {
+        "action": "preview",
+        "city": "嘉兴"
+      },
+      "input_tokens": 247,
+      "output_tokens": 10,
+      "ms": 830.81
+    },
+    {
+      "case_id": "E4",
+      "variant": "B",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "广州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 775.1
+    },
+    {
+      "case_id": "E4",
+      "variant": "A",
+      "seed": 73,
+      "choice": {
+        "action": "weather",
+        "city": "广州"
+      },
+      "input_tokens": 246,
+      "output_tokens": 10,
+      "ms": 791.01
+    }
+  ]
+}

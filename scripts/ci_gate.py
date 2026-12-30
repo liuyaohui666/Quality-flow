@@ -40,7 +40,7 @@ def _json(response: httpx.Response) -> dict[str, Any] | None:
 def run_ci_gate(
     api_url: str,
     suite_id: str,
-    scenario: str,
+    scenario: str | None,
     poll_interval_seconds: float,
     timeout_seconds: float,
     *,
@@ -60,7 +60,10 @@ def run_ci_gate(
             "POST",
             _endpoint(api_url, "/api/v1/runs"),
             headers={"Idempotency-Key": f"ci-{uuid4()}"},
-            json={"suite_id": suite_id, "parameters": {"scenario": scenario}},
+            json={
+                "suite_id": suite_id,
+                "parameters": {"scenario": scenario} if scenario is not None else {},
+            },
             timeout=min(10, remaining),
         )
     except (httpx.HTTPError, ValueError):
@@ -107,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-url", required=True)
     parser.add_argument("--suite-id", required=True)
-    parser.add_argument("--scenario", required=True)
+    parser.add_argument("--scenario", help="Only for suites with a scenario parameter")
     parser.add_argument("--poll-interval", type=float, default=2.0)
     parser.add_argument("--timeout", type=float, default=600.0)
     args = parser.parse_args(argv)

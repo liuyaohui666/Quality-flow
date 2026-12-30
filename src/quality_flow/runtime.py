@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable, Sequence
+from datetime import UTC, datetime, timedelta
 import logging
 import os
 from pathlib import Path
@@ -11,7 +12,10 @@ import signal
 from threading import Event
 
 from quality_flow.application.dispatcher import OutboxDispatcher
-from quality_flow.application.reconciler import LeaseReconciler
+from quality_flow.application.reconciler import (
+    DEFAULT_QUEUE_TIMEOUT_SECONDS,
+    LeaseReconciler,
+)
 from quality_flow.infrastructure.celery_app import CeleryRunPublisher, create_celery_app
 from quality_flow.infrastructure.database import make_engine, make_session_factory
 from quality_flow.infrastructure.outbox import SqlAlchemyOutboxStore
@@ -86,6 +90,20 @@ def run_dispatcher() -> None:
         engine.dispose()
 
 
+def _queue_timeout() -> timedelta:
+    key = "QUALITY_FLOW_QUEUE_TIMEOUT_SECONDS"
+    try:
+        seconds = int(os.environ.get(key, DEFAULT_QUEUE_TIMEOUT_SECONDS))
+        timeout = timedelta(seconds=seconds)
+        # The reconciler must be able to subtract the timeout from UTC now.
+        available = datetime.now(UTC) - datetime.min.replace(tzinfo=UTC)
+        if timedelta(0) < timeout <= available:
+            return timeout
+    except (ValueError, OverflowError):
+        pass
+    raise ValueError(f"{key} must be a positive integer number of seconds")
+
+
 def run_reconciler() -> None:
     database_url = os.environ.get(
         "DATABASE_URL",
@@ -93,15 +111,16 @@ def run_reconciler() -> None:
     )
     interval = float(os.environ.get("QUALITY_FLOW_RECONCILE_INTERVAL_SECONDS", "2"))
     lease_seconds = float(os.environ.get("QUALITY_FLOW_LEASE_SECONDS", "30"))
+    queue_timeout = _queue_timeout()
     engine = make_engine(database_url)
-    session_factory = make_session_factory(engine)
-    reconciler = LeaseReconciler(session_factory)
-    stop = Event()
-    heartbeat_path = Path(
-        os.environ.get("QUALITY_FLOW_HEALTH_ROOT", "/runtime/health")
-    ) / "reconciler"
-    _install_shutdown_handlers(stop)
     try:
+        session_factory = make_session_factory(engine)
+        reconciler = LeaseReconciler(session_factory, queue_timeout=queue_timeout)
+        stop = Event()
+        heartbeat_path = Path(
+            os.environ.get("QUALITY_FLOW_HEALTH_ROOT", "/runtime/health")
+        ) / "reconciler"
+        _install_shutdown_handlers(stop)
         poll_until_stopped(
             reconciler.reconcile_once,
             stop=stop,

@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "exit_code": 0,
+  "projects": {
+    "OrderProof": {
+      "passed": true,
+      "summary": {
+        "total": 120,
+        "passed": 120,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reasons": [],
+      "missing": [],
+      "extra": [],
+      "non_passing": [],
+      "sha256": "7635cde7ed532dbb75f83ce55f05000c75dbf9a42ac8e312264fa5fc039ff49e"
+    },
+    "OrderProofPostgres": {
+      "passed": true,
+      "summary": {
+        "total": 27,
+        "passed": 27,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reasons": [],
+      "missing": [],
+      "extra": [],
+      "non_passing": [],
+      "sha256": "6ec8acc7bc969cc6a72dea55a18138d9020fe1d8527d34ffa6adaf23b2171834"
+    }
+  }
+}

@@ -357,7 +357,7 @@ def test_ui_exposes_test_type_and_editable_request_body_workflow() -> None:
     assert 'id="format-request-body"' in page.text
     assert 'id="validate-request-body"' in page.text
     assert 'id="request-body-content"' in page.text
-    assert '/ui/assets/app.js?v=light-console-v1' in page.text
+    assert '/ui/assets/app.js?v=light-console-v2' in page.text
     assert "renderSuiteOptions" in script.text
     assert "validateRequestBody" in script.text
     assert "request_body: requestBody" in script.text
@@ -395,7 +395,7 @@ def test_ui_exposes_light_console_navigation_and_real_data_views() -> None:
     assert page.status_code == script.status_code == 200
     assert '<meta name="color-scheme" content="light">' in page.text
     assert '/ui/assets/styles.css?v=light-console-v1' in page.text
-    assert '/ui/assets/app.js?v=light-console-v1' in page.text
+    assert '/ui/assets/app.js?v=light-console-v2' in page.text
     assert 'id="view-overview"' in page.text
     assert 'id="overview-recent-body"' in page.text
     assert 'id="view-suites"' in page.text

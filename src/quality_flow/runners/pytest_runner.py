@@ -156,7 +156,11 @@ class PytestRunner:
                 "application/xml",
             ),
         )
-        gate_result = evaluate_functional_gate(parsed.summary, spec.gate_policy)
+        gate_result = evaluate_functional_gate(
+            parsed.summary,
+            spec.gate_policy,
+            case_ids=(case.node_id for case in parsed.cases),
+        )
         if execution.exit_code == 0:
             if parsed.summary.total == 0 or parsed.summary.failed or parsed.summary.errors:
                 status = AttemptStatus.INFRA_FAILED

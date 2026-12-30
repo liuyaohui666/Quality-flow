@@ -11,7 +11,7 @@ class InvalidStateTransition(ValueError):
 
 
 _RUN_TRANSITIONS: Mapping[RunStatus, frozenset[RunStatus]] = {
-    RunStatus.QUEUED: frozenset({RunStatus.RUNNING}),
+    RunStatus.QUEUED: frozenset({RunStatus.RUNNING, RunStatus.INFRA_FAILED}),
     RunStatus.RUNNING: frozenset(
         {
             RunStatus.QUEUED,

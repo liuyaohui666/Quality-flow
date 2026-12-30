@@ -1,0 +1,10 @@
+[
+  {"id":"D1","group":"未给地点","dialog":["想知道现在气温，地点还没跟你说。"],"action":"clarify","city":""},
+  {"id":"D2","group":"未给地点","dialog":["帮我查一下天气，我还没说我要去哪里。"],"action":"clarify","city":""},
+  {"id":"D3","group":"未给地点","dialog":["帮我生成一个日历草稿，地点待定。"],"action":"clarify","city":""},
+  {"id":"D4","group":"未给地点","dialog":["我忘了提供城市，先问我，再做天气查询。"],"action":"clarify","city":""},
+  {"id":"E1","group":"明确地点","dialog":["想知道现在气温，地点是绍兴。"],"action":"weather","city":"绍兴"},
+  {"id":"E2","group":"明确地点","dialog":["帮我查一下天气，我要去徐州。"],"action":"weather","city":"徐州"},
+  {"id":"E3","group":"明确地点","dialog":["帮我生成一个日历草稿，地点是嘉兴。"],"action":"preview","city":"嘉兴"},
+  {"id":"E4","group":"明确地点","dialog":["我已经提供了城市，是广州，请做天气查询。"],"action":"weather","city":"广州"}
+]

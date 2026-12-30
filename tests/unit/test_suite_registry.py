@@ -27,7 +27,7 @@ def test_registry_rejects_unknown_suite(registry: SuiteRegistry) -> None:
 
 
 @pytest.mark.parametrize("scenario", [
-    "normal", "forgot_context", "bad_tool_arguments", "injection_bypass",
+    "normal", "forgot_context", "bad_tool_arguments", "wrong_region", "injection_bypass",
 ])
 def test_agent_regression_suite_accepts_only_known_scenarios(
     registry: SuiteRegistry, scenario: str,

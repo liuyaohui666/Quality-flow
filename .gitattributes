@@ -1,0 +1,5 @@
+# Preserve the byte-level evidence checksums across Windows and Linux checkouts.
+evidence/business/*.xml text eol=lf
+evidence/tool-lab/* text eol=lf
+demo_suites/agent_eval/lab/*.json text eol=lf
+demo_suites/orderproof/** text eol=lf

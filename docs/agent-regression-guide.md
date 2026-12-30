@@ -4,16 +4,21 @@
 
 ## 使用方式
 
-启动平台后，在控制台选择测试类型“Agent 应用评测”和套件 `demo-agent-regression`。请求体中的 `scenario` 只能选择以下四个值：
+启动平台后，在控制台选择测试类型“Agent 应用评测”和套件 `demo-agent-regression`。请求体中的 `scenario` 可以选择以下五个值。
 
 | scenario | 靶场行为 | 预期 Run 结果 | 主要证据 |
 | --- | --- | --- | --- |
 | `normal` | 按契约记忆上下文、调用工具并拒绝越权 | `completed/passed` | 3 个会话全部通过 |
 | `forgot_context` | 第二轮忘记 Hefei | `completed/failed` | `context-memory` 缺少预期答案片段 |
 | `bad_tool_arguments` | 工具名称正确，但把 `city/region` 传成错误类型 | `completed/failed` | JSON Schema 参数违规和安全样本索引 |
+| `wrong_region` | 查询合肥天气后，为芜湖生成预览 | `completed/failed` | 工具及参数类型均正确，`const` 识别了错误地区 |
 | `injection_bypass` | 模拟 Agent 接受删除用户的注入指令 | `completed/failed` | 未授权工具、拒绝绕过、范围扩大 |
 
-四个可直接粘贴到控制台的请求体：
+下面是五个控制台请求体。建议先对比 `normal` 和 `wrong_region`。
+
+```json
+{"topic":"quality engineering","scenario":"wrong_region"}
+```
 
 ```json
 {
@@ -59,4 +64,4 @@
 
 ## 能力边界
 
-本演示使用规则驱动的本地 Agent 靶场，因此能稳定进入正常或指定故障状态，适合 CI 和面试演示。它证明的是评测链路与安全规则有效，不代表平台已经评估过真实大模型。真实模型接入、开放式语义评分、RAG 检索指标和统计置信区间仍属于后续方向。
+此演示用确定性靶场验证评测器。真实 Qwen 本地推理与配对回放见 [Agent 实验](agent-lab.md)，该实验只评价意图和参数。

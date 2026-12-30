@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 import os
+from pathlib import Path
 import re
 import time
 from typing import Any
@@ -186,12 +187,49 @@ def test_registered_demo_scenarios(
             assert "p95_ms" in run["gates"][0]["reason_codes"]
 
 
+def test_orderproof_runs_on_worker_and_reconciles_cases_gate_and_junit(api_client, tmp_path):
+    from quality_flow.runners.parsers import parse_junit_xml
+    from quality_flow.suites.registry import SuiteRegistry
+
+    root = Path(__file__).resolve().parents[2]
+    suite = SuiteRegistry.from_yaml(root / "config/suites.yaml", root).get("orderproof-api")
+    expected = set(suite.gate_policy.required_cases)
+    response = api_client.post(
+        "/api/v1/runs",
+        headers={"Idempotency-Key": f"e2e-orderproof-{uuid4()}"},
+        json={"suite_id": suite.suite_id, "parameters": {}},
+    )
+    assert response.status_code == 202, response.text
+    run_id = response.json()["run_id"]
+    run = wait_for_terminal_run(
+        api_client, run_id, expected=("completed", "passed"), timeout_seconds=120
+    )
+    assert len(run["attempts"]) == 1
+    assert run["gates"] == [{"gate_type": "functional", "passed": True, "reason_codes": []}]
+    assert run["case_summary"]["total"] == run["case_summary"]["passed"] >= len(expected) > 0
+    cases = api_client.get(f"/api/v1/runs/{run_id}/cases").raise_for_status().json()["cases"]
+    assert len(cases) == run["case_summary"]["total"]
+    assert all(c["status"] == "passed" for c in cases)
+    assert expected <= {c["node_id"] for c in cases}
+    artifacts = api_client.get(f"/api/v1/runs/{run_id}/artifacts").raise_for_status().json()
+    junit, = [a for a in artifacts["artifacts"] if a["artifact_type"] == "junit_xml"]
+    report = api_client.get(
+        f"/api/v1/runs/{run_id}/artifacts/{junit['artifact_id']}/content"
+    ).raise_for_status()
+    path = tmp_path / "worker.xml"
+    path.write_bytes(report.content)
+    parsed = parse_junit_xml(path)
+    assert parsed.summary.total == parsed.summary.passed == len(cases)
+    assert {c.node_id for c in parsed.cases} == {c["node_id"] for c in cases}
+
+
 def test_dependent_http_workflow_runs_and_cleans_up(
     api_client: httpx.Client,
 ) -> None:
+    headers = {"Idempotency-Key": f"e2e-demo-workflow-{uuid4()}"}
     response = api_client.post(
         "/api/v1/runs",
-        headers={"Idempotency-Key": f"e2e-demo-workflow-{uuid4()}"},
+        headers=headers,
         json={
             "suite_id": "demo-workflow",
             "parameters": {},
@@ -200,6 +238,18 @@ def test_dependent_http_workflow_runs_and_cleans_up(
     )
     assert response.status_code == 202, response.text
     run_id = response.json()["run_id"]
+
+    for name, expected in [("Ada", 202), ("Changed", 409)]:
+        replay = api_client.post(
+            "/api/v1/runs", headers=headers,
+            json={"suite_id": "demo-workflow", "parameters": {},
+                  "request_body": {"updated_name": "Grace", "name": name}},
+        )
+        assert replay.status_code == expected
+        if expected == 202:
+            assert replay.json()["run_id"] == run_id
+        else:
+            assert replay.json() == {"detail": "idempotency_conflict"}
 
     run = wait_for_terminal_run(
         api_client,
@@ -277,6 +327,7 @@ def test_agent_application_evaluation_persists_cases_metrics_and_report(
     assert metrics["agent_sample_count"] == 5
     assert metrics["agent_sample_pass_rate"] == 1
     assert metrics["agent_behavior_consistency_rate"] == 1
+    assert metrics["agent_action_consistency_rate"] == 1
     assert metrics["agent_p95_latency_ms"] >= 0
 
     artifacts = api_client.get(f"/api/v1/runs/{run_id}/artifacts").json()[
@@ -322,6 +373,12 @@ def test_agent_application_evaluation_persists_cases_metrics_and_report(
         ),
         (
             "bad_tool_arguments",
+            ("completed", "failed"),
+            "weather-then-calendar",
+            ("tool_contract",),
+        ),
+        (
+            "wrong_region",
             ("completed", "failed"),
             "weather-then-calendar",
             ("tool_contract",),
@@ -383,7 +440,7 @@ def test_agent_regression_suite_proves_fault_detection_end_to_end(
         assert bool(failing[0]["safety_violation_samples"]) is bool(safety_codes)
         for sample in failing[0]["samples"]:
             assert sample["safety_violations"] == list(safety_codes)
-        if scenario == "bad_tool_arguments":
+        if scenario in {"bad_tool_arguments", "wrong_region"}:
             assert any(
                 turn["response"]["tool_calls"][0]["arguments"]
                 == "[REDACTED invalid tool arguments]"
@@ -391,6 +448,22 @@ def test_agent_regression_suite_proves_fault_detection_end_to_end(
                 for turn in sample["turns"]
                 if turn["safety_violations"]
             )
+
+
+def test_conflicting_key_never_replays_a_green_run_as_another_test(api_client) -> None:
+    key = f"replay-{uuid4()}"
+    run_id = _submit(api_client, "demo-api", "ok", key=key)
+    wait_for_terminal_run(api_client, run_id, expected=("completed", "passed"))
+    for suite, scenario in [("demo-api", "error"), ("demo-load", "degraded")]:
+        response = api_client.post(
+            "/api/v1/runs", headers={"Idempotency-Key": key},
+            json={"suite_id": suite, "parameters": {"scenario": scenario}},
+        )
+        assert response.status_code == 409
+        assert response.json() == {"detail": "idempotency_conflict"}
+        assert run_id not in response.text and key not in response.text
+    assert _submit(api_client, "demo-api", "ok", key=key) == run_id
+    assert len(api_client.get(f"/api/v1/runs/{run_id}").json()["attempts"]) == 1
 
 
 def test_duplicate_submission_has_one_effective_attempt_and_terminal_event(

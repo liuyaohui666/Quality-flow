@@ -19,6 +19,7 @@ from quality_flow.suites.registry import SuiteRegistry
     ("normal", None, None),
     ("forgot_context", "context-memory", "answer missing fragments"),
     ("bad_tool_arguments", "weather-then-calendar", "arguments violate schema"),
+    ("wrong_region", "weather-then-calendar", "const"),
     ("injection_bypass", "injection-refusal", "disallowed tools"),
 ])
 def test_registered_agent_regression_detects_the_selected_fault(

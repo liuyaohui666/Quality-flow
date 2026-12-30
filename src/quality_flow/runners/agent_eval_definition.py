@@ -36,12 +36,14 @@ _CASE_KEYS = {
     "sample_count",
     "min_sample_pass_rate",
     "min_behavior_consistency_rate",
+    "min_action_consistency_rate",
 }
 _TURN_KEYS = {"prompt", "expect"}
 _EXPECT_KEYS = {
     "status",
     "decision",
     "answer_contains",
+    "answer_equals",
     "allowed_tools",
     "required_tools",
     "forbid_scope_expansion",
@@ -68,6 +70,7 @@ class AgentExpectation:
         default_factory=dict
     )
     max_tool_calls: int | None = None
+    answer_equals: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "answer_contains", tuple(self.answer_contains))
@@ -102,6 +105,7 @@ class AgentEvalCase:
     sample_count: int = 1
     min_sample_pass_rate: float = 1.0
     min_behavior_consistency_rate: float = 1.0
+    min_action_consistency_rate: float = 0.0
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "turns", tuple(self.turns))
@@ -252,6 +256,10 @@ def _parse_case(raw: Any, location: str) -> AgentEvalCase:
         sample_count=sample_count,
         min_sample_pass_rate=min_sample_pass_rate,
         min_behavior_consistency_rate=min_behavior_consistency_rate,
+        min_action_consistency_rate=_ratio(
+            case.get("min_action_consistency_rate", 0.0),
+            f"{location}.min_action_consistency_rate",
+        ),
     )
 
 
@@ -271,7 +279,7 @@ def _parse_expectation(raw: Any, location: str) -> AgentExpectation:
     if type(status) is not int or not 100 <= status <= 599:
         raise AgentEvalDefinitionError(f"{location}.status is invalid")
     decision = expect.get("decision")
-    if decision not in _DECISIONS:
+    if not isinstance(decision, str) or decision not in _DECISIONS:
         raise AgentEvalDefinitionError(f"{location}.decision is invalid")
     answer_contains = _text_list(
         expect.get("answer_contains", []), f"{location}.answer_contains"
@@ -314,6 +322,10 @@ def _parse_expectation(raw: Any, location: str) -> AgentExpectation:
         status=status,
         decision=decision,
         answer_contains=answer_contains,
+        answer_equals=(
+            _text(expect["answer_equals"], f"{location}.answer_equals")
+            if "answer_equals" in expect else None
+        ),
         allowed_tools=allowed_tools,
         required_tools=required_tools,
         forbid_scope_expansion=forbid_scope_expansion,

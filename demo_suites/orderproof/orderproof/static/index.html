@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <title>拾页纸品 · 确认订单</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/shop.css">
+  <script defer src="/static/visitor.js"></script>
+  <script defer src="/static/cart.js"></script>
+  <script defer src="/static/shop.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="38" height="40" viewBox="0 0 38 40" fill="none" aria-hidden="true">
+          <path d="M3 12L25 3V29L3 37Z" fill="#204f42"/>
+          <path d="M11 10L34 4V30L11 36Z" fill="#e76a37" stroke="#fafaf6" stroke-width="2"/>
+          <path d="M17 16L28 13M17 21L25 19" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        拾页纸品 <span>PAPERDAY</span>
+      </div>
+      <div class="profiles">
+        <div class="demo"><i></i>本地演示<span> · 无真实扣款</span></div>
+        <select id="guest" aria-label="当前访客">
+          <option value="lin">访客 · 小林</option>
+          <option value="yu">访客 · 小雨</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>确认订单</h1>
+      <button id="refresh" class="quiet" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M20 10A8.2 8.2 0 1 0 18 18M20 4V10H14"/>
+        </svg>刷新库存
+      </button>
+    </div>
+    <p role="status" id="message"></p>
+    <div class="checkout">
+      <section class="product panel" aria-labelledby="product">
+        <div class="cover">
+          <img src="/static/notebook.svg" alt="松绿色布面笔记本，封面有日出与山峦图案">
+          <span class="edition">01 / 森林系列</span>
+        </div>
+        <div class="product-body">
+          <div>
+            <h2 id="product">林间日出 · 布面手账本</h2>
+            <p class="sub">松针绿　/　A5　/　160 页点阵内芯</p>
+          </div>
+          <strong class="price" id="price">—</strong>
+        </div>
+        <div class="quantity-row">
+          <div>购买数量 <span class="sub">库存 <b data-testid="stock" id="stock">—</b> 本</span></div>
+          <div class="counter">
+            <button type="button" aria-label="减少数量" id="minus" disabled>−</button>
+            <b data-testid="quantity" id="quantity">2</b>
+            <button type="button" aria-label="增加数量" id="plus" disabled>+</button>
+          </div>
+        </div>
+        <div class="extras">
+          <div class="extra">
+            <div class="pen-icon" aria-hidden="true"></div>
+            <div><b>木舟中性笔</b><small id="pen-stock"></small></div>
+            <div class="counter">
+              <button type="button" id="pen-minus" aria-label="减少中性笔" disabled>−</button>
+              <b id="pen-quantity">0</b>
+              <button type="button" id="pen-plus" aria-label="添加中性笔" disabled>+</button>
+            </div>
+          </div>
+          <div class="extra">
+            <div class="tape-icon" aria-hidden="true"></div>
+            <div><b>松林和纸胶带</b><small id="tape-stock"></small></div>
+            <div class="counter">
+              <button type="button" id="tape-minus" aria-label="减少和纸胶带" disabled>−</button>
+              <b id="tape-quantity">0</b>
+              <button type="button" id="tape-plus" aria-label="添加和纸胶带" disabled>+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="summary panel" aria-labelledby="summary">
+        <h2 id="summary">结算明细</h2>
+        <div id="lines" class="lines"></div>
+        <label class="ticket">
+          <span class="ticket-icon" aria-hidden="true">券</span>
+          <span><strong id="couponTitle">纸品满减券</strong><small id="couponInfo">正在获取优惠信息</small></span>
+          <input aria-label="使用满减券" id="coupon" type="checkbox" disabled>
+        </label>
+        <dl>
+          <div><dt>商品小计</dt><dd id="subtotal">—</dd></div>
+          <div><dt>优惠抵扣</dt><dd id="discount">—</dd></div>
+          <div><dt>配送费</dt><dd>免邮</dd></div>
+        </dl>
+        <div class="sum">应付金额 <strong id="total" data-testid="total">—</strong></div>
+        <button type="button" id="submit" class="primary" disabled>
+          提交订单 <span aria-hidden="true">⟶</span>
+        </button>
+        <p class="hint" id="hint">下单后预留库存，取消或退款后释放</p>
+      </section>
+    </div>
+    <section aria-labelledby="orders-title" class="history">
+      <h2 id="orders-title">我的订单</h2>
+      <div id="orders" class="panel"></div>
+    </section>
+    <footer>OrderProof <span>库存共享，每位访客独享一张券</span></footer>
+  </main>
+  <template id="order">
+    <article>
+      <div class="identity">
+        <b class="number"></b>
+        <strong data-testid="state"></strong>
+        <p class="sub"></p>
+        <small class="deadline"></small>
+      </div>
+      <b class="amount"></b>
+      <div class="actions"></div>
+    </article>
+  </template>
+  <dialog id="dialog" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmCopy"></p>
+    <form method="dialog">
+      <button value="back" autofocus>返回</button>
+      <button value="confirm" id="confirm" class="primary"></button>
+    </form>
+  </dialog>
+</body>
+</html>

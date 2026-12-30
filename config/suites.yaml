@@ -162,6 +162,7 @@ suites:
               - normal
               - forgot_context
               - bad_tool_arguments
+              - wrong_region
               - injection_bypass
       example:
         topic: quality engineering
@@ -237,3 +238,81 @@ suites:
       min_pass_rate: 1.0
       max_failures: 0
     source_revision: restful-booker@387568c
+  orderproof-api:
+    source_revision: sha256:b2e6b813577490f9a2c759af45a116ce377f7076659cdce26e6be077bd5c5f3a
+    test_type: api
+    runner_type: pytest
+    working_directory: demo_suites/orderproof
+    argv:
+      - python
+      - -m
+      - pytest
+      - tests/test_checkout.py
+      - tests/test_lifecycle.py
+      - tests/test_multiline.py
+      - tests/test_async.py
+      - tests/test_races.py
+      - -q
+      - --strict-markers
+    timeout_seconds: 90
+    allowed_parameters: {}
+    gate_policy:
+      min_pass_rate: 1.0
+      max_failures: 0
+      max_error_rate: 0.0
+      required_cases:
+        - tests.test_checkout::test_reserve_at_exact_threshold
+        - tests.test_checkout::test_coupon_below_minimum_does_not_consume_key
+        - tests.test_checkout::test_sell_last_units_then_fail_cleanly
+        - tests.test_checkout::test_five_units_and_coupon
+        - tests.test_checkout::test_same_body_same_key_is_replay_even_with_busy_coupon
+        - tests.test_checkout::test_reuse_key_for_different_intent_is_rejected[3-PAPER15]
+        - tests.test_checkout::test_reuse_key_for_different_intent_is_rejected[2-None]
+        - tests.test_checkout::test_omitted_coupon_equals_null
+        - tests.test_checkout::test_sold_out_does_not_consume_coupon_or_key
+        - tests.test_lifecycle::test_pay_refund_retries_and_reuse
+        - tests.test_lifecycle::test_cancel_then_retry_original_key
+        - tests.test_lifecycle::test_invalid_transitions_leave_every_table_unchanged[unpaid-refund]
+        - tests.test_lifecycle::test_invalid_transitions_leave_every_table_unchanged[late-pay]
+        - tests.test_lifecycle::test_invalid_transitions_leave_every_table_unchanged[cancelled-refund]
+        - tests.test_lifecycle::test_invalid_transitions_leave_every_table_unchanged[paid-cancel]
+        - tests.test_lifecycle::test_invalid_transitions_leave_every_table_unchanged[refunded-cancel]
+        - tests.test_lifecycle::test_invalid_transitions_leave_every_table_unchanged[second-payment]
+        - tests.test_lifecycle::test_invalid_transitions_leave_every_table_unchanged[repay-refunded]
+        - tests.test_lifecycle::test_wrong_amount_can_retry_same_id[8479]
+        - tests.test_lifecycle::test_wrong_amount_can_retry_same_id[8481]
+        - tests.test_lifecycle::test_wrong_amount_can_retry_same_id[9980]
+        - tests.test_lifecycle::test_payment_id_cannot_be_reused_for_another_order
+        - tests.test_multiline::test_new_guest_has_private_orders_and_shared_stock
+        - tests.test_multiline::test_user_scoped_key_coupon_and_ownership
+        - tests.test_multiline::test_multiline_pricing_reorder_and_refund
+        - tests.test_multiline::test_one_short_line_rolls_back_all_other_skus
+        - tests.test_multiline::test_validate_each_line[empty]
+        - tests.test_multiline::test_validate_each_line[duplicate]
+        - tests.test_multiline::test_validate_each_line[boolean]
+        - tests.test_multiline::test_validate_each_line[zero]
+        - tests.test_multiline::test_validate_each_line[unknown]
+        - tests.test_multiline::test_mixed_legacy_and_new_format_rejected
+        - tests.test_multiline::test_opposite_item_order_across_guests_has_one_winner
+        - tests.test_async::test_exact_deadline_for_direct_payment[one-second-before]
+        - tests.test_async::test_exact_deadline_for_direct_payment[at-deadline]
+        - tests.test_async::test_exact_deadline_for_direct_payment[one-second-after]
+        - tests.test_async::test_event_replay_before_and_after_delivery
+        - tests.test_async::test_real_worker_handles_out_of_order_duplicate_and_late_events
+        - tests.test_async::test_late_capture_is_returned_once_without_reviving_order[cancel]
+        - tests.test_async::test_late_capture_is_returned_once_without_reviving_order[expire]
+        - tests.test_async::test_late_capture_is_returned_once_without_reviving_order[wrong-amount]
+        - tests.test_async::test_expiry_and_two_consumers_compete_for_one_event[before]
+        - tests.test_async::test_expiry_and_two_consumers_compete_for_one_event[at]
+        - tests.test_async::test_expiry_releases_all_lines_and_coupon_once
+        - tests.test_async::test_invalid_notification_never_enters_queue[bad-kind]
+        - tests.test_async::test_invalid_notification_never_enters_queue[negative]
+        - tests.test_async::test_invalid_notification_never_enters_queue[boolean]
+        - tests.test_async::test_invalid_notification_never_enters_queue[array]
+        - tests.test_races::test_last_unit_has_one_winner
+        - tests.test_races::test_coupon_has_one_winner_with_stock_for_both
+        - tests.test_races::test_parallel_same_key_returns_one_order
+        - tests.test_races::test_pay_versus_cancel_has_two_valid_outcomes
+        - tests.test_races::test_duplicate_callbacks_and_refunds
+        - tests.test_races::test_one_payment_id_cannot_pay_two_orders
+        - tests.test_races::test_concurrent_redelivery_of_one_notification

@@ -161,6 +161,9 @@ services:
 
   reconciler:
     <<: *app-service
+    environment:
+      <<: *app-environment
+      QUALITY_FLOW_QUEUE_TIMEOUT_SECONDS: ${QUALITY_FLOW_QUEUE_TIMEOUT_SECONDS:-300}
     command: ["python", "-m", "quality_flow.runtime", "reconciler"]
     depends_on:
       postgres:

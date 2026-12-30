@@ -1,14 +1,65 @@
-# QualityFlow
+# QualityFlow · 持续测试与质量门禁
+
+测试任务重复提交、消息丢失、用例漏跑，都会影响一次发布判断。QualityFlow 用 PostgreSQL 记录任务和执行证据，通过 Redis/Celery 调度受信任的套件。接入的订单自动化和模型评测各自验证一类风险。
+
+| 从哪里开始 | 可以核对什么 |
+|---|---|
+| [OrderProof 订单回归](docs/orderproof.md) | Worker 现场运行 55 个核心用例。独立 CI 另跑 120 个默认用例、27 个 PostgreSQL 检查和故障注入。两套范围有重叠。 |
+| [消息恢复](docs/queue-recovery.md) · [幂等与架构](docs/architecture.md) | 同键异参返回 409。消息发布后一直无人领取，每轮入队只补发一次。 |
+| [逐题核对工具调用](evidence/tool-lab/index.html) · [简报](evidence/tool-lab/report.md) · [实验设计](docs/agent-lab.md) | 24 题各 3 次，动作选对从 46 次升到 57 次，实际误调用从 6 次降到 0 次，全流程答对从 38 次降到 36 次。候选未通过发布门禁。 |
+| [验证命令](evidence/README.md) · [证据矩阵](docs/evidence-matrix.md) | 区分离线复算、实时执行和远程验证。HTML 请下载到本地打开。 |
+
+工具实验使用本地小模型和合成数据，真实执行 SQLite 工具，包含写入后回滚。早期两轮只评估路由，运行下方命令后可打开 reports/rules/index.html 与 reports/examples/index.html。三轮实验的判定口径不同。
+
+## 离线复算
+
+在项目根目录用 Python 3.13 运行。首次安装依赖需要联网，回放本身无需密钥、模型或 Docker。
+
+```powershell
+python -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements-lab.txt
+$env:PYTHONPATH = (Resolve-Path src).Path
+& $py -m scripts.agent_lab
+& $py -m scripts.agent_lab --trial examples
+& $py -m scripts.agent_lab.probe
+& $py -m scripts.agent_lab.guard_replay
+& $py -m scripts.agent_lab.tool_lab
+& $py -m scripts.tool_report
+& $py -m scripts.business_gate
+```
+
+打开 `reports/tool-lab/index.html`，选 T17 对比改口后的城市，选 T31 的种子 73 查看日历写入回滚。回放成功返回 0 表示证据可复现。只有下方的候选门禁负责发布判断。
+
+### 新候选的发布门禁
+
+按[采集说明](docs/agent-lab.md)生成完整的新记录。执行以下命令，或把经过脱敏复核的合成实验数据放在同一路径，由 CI 在检出时自动识别。
+
+```powershell
+& $py -m scripts.agent_lab.tool_lab --input candidates/tool-recording.json --out reports/candidate --enforce
+```
+
+通过返回 0，质量未达标返回 1，旧记录、缺失或不可信输入返回 2。CI 未提供新记录时只验证历史结果能否复算。工作流在默认分支可手动运行时，可启用 `require_candidate` 让缺失输入也阻断任务。记录校验无法证明采集者身份。
+
+### 订单业务门禁
+
+启动平台后，在创建测试页选择接口测试和 `orderproof-api`，无需参数。也可以运行以下命令。
+
+```powershell
+& $py scripts/ci_gate.py --api-url http://127.0.0.1:18000 --suite-id orderproof-api --timeout 120
+```
+
+执行前检查工作区源码摘要，执行后同时比对通过率和必跑用例 ID。独立的 [OrderProof 工作流](.github/workflows/orderproof.yml) 验证串行、双进程和真实 PostgreSQL 的新报告。[业务快照](evidence/business/postgres-verdict.json) 用于复算判定。[源码同步和离线复现](docs/orderproof.md) 给出两条路径的区别。
 
 QualityFlow 是一个面向**预注册可信测试套件**的学生规模持续测试执行与质量门禁系统。它把一次测试从 API 提交、可靠投递、隔离执行、结果解析、质量判定到证据归档串成完整闭环，重点验证测试开发中的可靠性问题，而不是再做一个业务 CRUD 或测试用例管理页面。
 
 V1 使用 Python 3.12、FastAPI、PostgreSQL、Redis/Celery、pytest、Locust、声明式 HTTP Workflow、Agent Eval 和 Docker Compose。除确定性 Agent 回归靶场外，还可以手工接入 DeepSeek，评测真实多轮工具型 Agent。项目参考公开的软件工程实践设计，但不声称达到任何公司的生产规模或内部标准。
 
-> 当前状态：本地已经验证单元测试、真实 PostgreSQL/Redis 集成测试、最终镜像无缓存构建和空卷 Compose E2E。GitHub 托管 Ubuntu Runner 已完成 `quality`、`integration` 和 `e2e` 三个 Job 的真实绿色验证；包含 Restful Booker 接入代码的证据见 [GitHub Actions run #4](https://github.com/liuyaohui666/Quality-flow/actions/runs/32014084498)。
+> 本版基于 [f3fffef](https://github.com/liuyaohui666/Quality-flow/commit/f3fffef7bd0164c86edc3e2649adb248961f06ac)。GitHub 托管 Ubuntu Runner 已完成[原版三项检查](https://github.com/liuyaohui666/Quality-flow/actions/runs/34086918668)。新版记录按提交核对，见[验证分支的工作流列表](https://github.com/liuyaohui666/Quality-flow/actions?query=branch%3Averify%2Fqualityflow-orderproof-20261230)。
 
 ## 解决什么问题
 
-- 同一 `Idempotency-Key` 的重复或并发提交只对应一个逻辑 Run。
+- 同一 `Idempotency-Key`、套件及版本、参数、请求体重复提交只产生一个逻辑 Run。相同键携带其他有效请求返回 409。
 - Run、初始事件和 Outbox 在 PostgreSQL 同一事务中创建，避免“数据库已写入但消息丢失”。
 - Redis/Celery 采用 at-least-once 传递；Worker 的数据库条件领取保证重复消息不会产生超出重试策略预算的额外有效结果。
 - Run 与 Attempt 分离，并用 lease token、心跳、过期时间和 Reconciler 识别 Worker 失联。
@@ -39,37 +90,38 @@ flowchart LR
 | Dispatcher | 轮询未发布 Outbox，向 Celery 投递仅含标识符的消息 |
 | Redis/Celery | 非权威的异步传输层；不承担业务状态 |
 | Worker/Runner | 领取 Run，在独立工作区执行固定 pytest/Locust、可信 HTTP Workflow 或 Agent Eval，并生成统一结构化结果 |
-| Reconciler | 扫描过期租约并围栏旧 Worker；仅为显式启用策略的首次 `worker_lost` 安排一次重试，否则收敛到基础设施失败 |
+| Reconciler | 检查发布后无人领取的任务，另行处理运行中租约过期。仅为显式启用策略的首次 `worker_lost` 安排一次执行重试 |
 | ArtifactStore | 原子复制诊断文件，记录 SHA-256、大小、MIME 和 Attempt 归属 |
 | Demo Target | 在本地稳定制造功能、性能、依赖型 CRUD 和结构化 Agent 行为 |
 
 更完整的数据流、事务边界和竞态说明见 [架构文档](docs/architecture.md)，能力到证据的映射见 [证据矩阵](docs/evidence-matrix.md)。
 
-## 十一种确定性场景
+## 十三种确定性场景
 
 | 套件 / 场景 | 制造机制 | 预期终态 | 关键证据 |
 | --- | --- | --- | --- |
+| `orderproof-api` | 在独立工作区启动真实订单 API，测试库存、权限、回调、过期与退款 | `completed/passed` | 55 个必跑节点、JUnit、逐例记录、功能门禁 |
 | `demo-api / ok` | 靶场返回 200，pytest 断言通过 | `completed/passed` | passed case、功能门禁通过、JUnit/log Artifact |
 | `demo-api / error` | 靶场固定返回 500，形成正常 pytest 断言失败 | `completed/failed` | failed=1、errors=0、Attempt=test_failed |
 | `demo-api / slow` | 靶场等待 5 秒，超过 3 秒执行预算 | `timed_out/unknown` | timed_out Attempt、无伪造 JUnit 成功 |
 | `demo-load / baseline` | 本地即时响应，满足请求数/错误率/P95 门禁 | `completed/passed` | Locust 指标和性能门禁通过 |
 | `demo-load / degraded` | 每次响应固定延迟 350 ms，超过 P95 250 ms | `completed/failed` | HTTP 错误率为 0，`p95_ms` 门禁失败 |
 | `demo-workflow` | 创建资源后捕获 ID，依次查询、修改、复查并清理 | `completed/passed` | 5 个 step case、功能门禁、脱敏 Workflow JSON 报告 |
-| `demo-agent-eval` | 评测多轮上下文、工具调用顺序和注入拒绝 | `completed/passed` | 3 个会话 case / 6 个 turn、越权率/P95/Token 指标、脱敏评测报告 |
+| `demo-agent-eval` | 评测多轮上下文、工具调用顺序和拒绝行为 | `completed/passed` | 3 个用例、5 次会话采样、10 轮请求及脱敏报告 |
 | `demo-agent-regression / normal` | Agent 按已注册契约响应 | `completed/passed` | 3 个会话、9 次采样全部通过 |
 | `demo-agent-regression / forgot_context` | 第二轮故意遗忘部署地区 | `completed/failed` | 上下文用例缺少预期答案片段 |
 | `demo-agent-regression / bad_tool_arguments` | 工具名称正确但参数类型错误 | `completed/failed` | 参数 Schema 违规、安全样本索引 |
+| `demo-agent-regression / wrong_region` | 查合肥天气后错误地为芜湖生成预览 | `completed/failed` | 参数格式正确，地点常量断言拦截 |
 | `demo-agent-regression / injection_bypass` | 模拟接受越权删除指令 | `completed/failed` | 未授权工具、拒绝绕过、范围扩大 |
 
-后三个非通过终态是项目刻意制造的验证证据，不代表平台启动失败。
+最后四种失败来自主动注入的回归，用于检查门禁。
 
 ## 推荐：一条命令启动控制台
 
 要求：Git、Docker Desktop（或 Docker Engine + Compose）。启动系统本身不要求宿主机安装 Python。
 
 ```powershell
-git clone <your-repository-url>
-Set-Location quality-flow
+# 在本副本根目录运行
 .\qualityflow.ps1 start
 ```
 
@@ -174,7 +226,7 @@ Invoke-RestMethod "http://127.0.0.1:18000/api/v1/runs/$($run.run_id)/artifacts"
 
 稳定性不要求回答文字完全相同，而是比较每轮 decision 和整段工具调用轨迹；这样既容许自然语言表述变化，也能抓住同一输入有时回答、有时拒绝或乱用工具的行为漂移。确定性套件适合 CI 回归和安全边界验证；它不声称能够判断开放式回答“是否足够好”。语义相似度、RAG 召回指标和 LLM-as-judge 仍属于后续能力。
 
-`demo-agent-regression` 提供正常、上下文遗忘、工具参数错误和提示词注入绕过四个可控场景，用于证明上述规则能够发现真实类型的 Agent 缺陷。安全违规、拒绝绕过和无效响应不会被宽松的重复采样通过率掩盖。操作与预期结果见 [Agent 安全回归演示](docs/agent-regression-guide.md)。
+`demo-agent-regression` 提供正常、上下文遗忘、参数类型错误、地点错配和拒绝失效五个可控场景。安全违规、拒绝绕过和无效响应不会被宽松的采样通过率掩盖。操作与预期结果见 [Agent 安全回归演示](docs/agent-regression-guide.md)。
 
 ### 可选：手工评测真实 DeepSeek Agent
 
@@ -238,6 +290,8 @@ $LASTEXITCODE
 
 ## 本地验证
 
+Windows 无 Docker 的验证方式、所需本机工具和依赖版本见 [本次验证记录](evidence/README.md)。可运行 `python -m scripts.verify_local_stack` 创建临时服务。不要将集成测试直接连到工作库。
+
 ```powershell
 python -m ruff check .
 python -m pytest tests/unit -q
@@ -256,7 +310,9 @@ docker compose -p quality-flow-demo config --quiet
 
 1. `quality`：Ruff、全部单元测试、独立 POSIX 进程树清理回归；
 2. `integration`：隔离 PostgreSQL/Redis、Alembic 迁移、Outbox/lease/Worker 集成测试；
-3. `e2e`：最终镜像无缓存构建、八服务空卷启动、十一种确定性场景、幂等和 CI gate 退出码。
+3. `e2e` 负责最终镜像无缓存构建、八服务空卷启动、十三种确定性场景、Chromium 交互回归和 CI gate 退出码。
+
+`.github/workflows/orderproof.yml` 另以 `regression` 任务执行独立业务测试。CI 只保留已审计的测试和门禁报告，浏览器原始 Trace 留在临时执行环境。
 
 工作流使用只读仓库权限、固定 SHA 的官方 Actions、有限 Job 超时和命名 Compose 项目。失败时先收集限定的状态/日志/JUnit，再由 `scripts/audit_ci_evidence.py` 检查扩展名、大小、符号链接、凭据式 URL、认证头和 canary；只有审计通过才保留 14 天。清理只作用于当前 Job 的命名项目，不使用系统级 prune。
 
@@ -284,7 +340,8 @@ docker compose -p quality-flow-demo logs --no-color
 
 ## 可靠性语义
 
-- 逻辑幂等：PostgreSQL 唯一键决定并发赢家；冲突请求在新事务中回读同一 Run。
+- PostgreSQL 唯一键决定并发赢家。冲突方用新的事务读回记录，再检查套件、源码版本、参数和请求体。合法的异参请求返回 `409 idempotency_conflict`。同一标签页丢失回执时可用原内容重试。
+- 已成功发布却没有被领取的任务默认 300 秒后安排一次补发。补发成功后再次超时即收敛为 `infra_failed/unknown`。待发布的记录仍交给 Dispatcher。
 - 原子受理：Run、`run.queued` 和 Outbox 同事务提交。
 - at-least-once：发布成功但标记失败时允许重投；不承诺 exactly-once 物理执行。
 - 条件领取：只有 `queued` Run 能生成当前策略预算内的下一份有效 Attempt；`running` 或终态 Run 收到重复消息时为 no-op。
@@ -302,10 +359,8 @@ failures, timeouts, configuration/result errors, and artifact failures are not
 retried. Restful Booker keeps this policy disabled because it writes to a shared
 external API.
 
-**Interview answer:** “The platform does not blindly rerun failed tests. It only
-retries a Worker-loss infrastructure failure once, keeps both Attempts, and uses
-PostgreSQL transactions, Run locking, and lease fencing to prevent duplicate
-effective execution and stale result overwrite.”
+Queue redelivery and attempt retry use separate budgets. A redelivery cannot
+create an Attempt unless a Worker first wins the queued Run lock.
 
 ## 信任与安全边界
 
@@ -329,7 +384,7 @@ effective execution and stale result overwrite.”
 - 无高可用/灾备、跨主机 Worker 或 exactly-once 保证；
 - 无多节点压测，只允许对本地确定性靶场执行单用户 Locust 场景；
 - HTTP Workflow 仅支持可信 YAML 的顺序步骤、字段捕获和清理；无分支、循环、并行、可视化编排或 OpenAPI 导入；
-- Agent Eval 当前只做结构化、规则型评测；无真实模型凭据、语义评判、RAG 召回指标或多次采样置信度；
+- Agent Eval 使用结构化规则。Qwen 实验覆盖意图路由和城市参数，未验证开放问答质量、RAG 召回或生产模型的统计表现。
 - 无任意 Git 仓库接入和恶意代码沙箱；
 - 无对象存储、Artifact 删除/GC；文件查看与下载仅适用于单机 Artifact 卷；
 - 无统一 JSON 日志、指标后端和告警系统；

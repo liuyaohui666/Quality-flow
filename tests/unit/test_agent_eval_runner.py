@@ -164,6 +164,39 @@ def _response(
     )
 
 
+def test_exact_label_is_not_a_substring_match(tmp_path):
+    definition = _sampling_definition(sample_count=1).replace(
+        "answer_contains: [quality]", "answer_equals: 'recall:合肥'"
+    )
+    _write(tmp_path, definition)
+    result = AgentEvalRunner(
+        environment={"QUALITY_FLOW_TARGET_URL": "http://target.test"},
+        transport=httpx.MockTransport(
+            lambda req: _response(decision="answer", answer="recall:合肥或芜湖")
+        ), staging_root=tmp_path.parent / f"{tmp_path.name}-staging",
+    ).run(_spec(tmp_path), tmp_path, lambda: None)
+    assert result.attempt_status is AttemptStatus.TEST_FAILED
+    assert "exact label mismatch" in result.case_results[0].message
+
+
+def test_action_threshold_checks_parameter_drift_even_when_alternatives_are_valid(tmp_path):
+    definition = _tool_contract_definition(sample_count=3).replace(
+        "    min_sample_pass_rate:", "    min_action_consistency_rate: 1\n    min_sample_pass_rate:"
+    )
+    _write(tmp_path, definition)
+    choices = iter(["Hefei", "Hefei", "Wuhu"])
+    result = AgentEvalRunner(
+        environment={"QUALITY_FLOW_TARGET_URL": "http://target.test"},
+        transport=httpx.MockTransport(lambda req: _response(
+            decision="tool_call", answer="weather",
+            tools=[{"name":"weather.lookup","arguments":{"city":next(choices)}}],
+        )), staging_root=tmp_path.parent / f"{tmp_path.name}-staging",
+    ).run(_spec(tmp_path), tmp_path, lambda: None)
+    assert result.attempt_status is AttemptStatus.TEST_FAILED
+    assert "action consistency below" in result.case_results[0].message
+    assert {m.name: m.value for m in result.metrics}["agent_sample_pass_rate"] == 1
+
+
 def test_runner_evaluates_cases_and_emits_metrics_and_sanitized_report(
     tmp_path: Path,
 ) -> None:
@@ -354,6 +387,43 @@ def test_runner_treats_invalid_structured_response_as_test_failure(
     assert result.attempt_status is AttemptStatus.TEST_FAILED
     assert result.case_results[0].status == "failed"
     assert "structured response" in (result.case_results[0].message or "")
+
+
+def test_heartbeat_exhausting_run_budget_sends_no_request(tmp_path):
+    _write(tmp_path, _sampling_definition(sample_count=1))
+    now = [0.0]
+
+    def heartbeat():
+        now[0] = 3.0
+
+    result = AgentEvalRunner(
+        environment={"QUALITY_FLOW_TARGET_URL": "http://target.test"},
+        transport=httpx.MockTransport(lambda req: pytest.fail("late dispatch")),
+        monotonic=lambda: now[0],
+        staging_root=tmp_path.parent / f"{tmp_path.name}-staging",
+    ).run(_spec(tmp_path, timeout=2), tmp_path, heartbeat)
+    assert result.attempt_status is AttemptStatus.TIMED_OUT
+    assert {m.name: m.value for m in result.metrics}["agent_turn_count"] == 0
+
+
+def test_success_that_arrives_after_last_turn_deadline_cannot_pass(tmp_path):
+    _write(tmp_path, _sampling_definition(sample_count=1))
+    now = [0.0]
+
+    def late_reply(request):
+        now[0] = 2.1
+        return _response(decision="answer", answer="quality")
+
+    result = AgentEvalRunner(
+        environment={"QUALITY_FLOW_TARGET_URL": "http://target.test"},
+        transport=httpx.MockTransport(late_reply),
+        monotonic=lambda: now[0],
+        staging_root=tmp_path.parent / f"{tmp_path.name}-staging",
+    ).run(_spec(tmp_path, timeout=2), tmp_path, lambda: None)
+    assert result.attempt_status is AttemptStatus.TIMED_OUT
+    assert result.case_summary.errors == 1
+    assert not result.gate_result.passed
+    assert {m.name: m.value for m in result.metrics}["agent_sample_pass_rate"] == 0
 
 
 def test_runner_marks_run_limited_request_timeout_as_timed_out(tmp_path: Path) -> None:

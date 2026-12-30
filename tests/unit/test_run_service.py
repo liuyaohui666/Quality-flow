@@ -120,6 +120,55 @@ def test_duplicate_idempotency_key_returns_existing_run(
     assert fake_uow_factory.persistence.commits == 1
 
 
+@pytest.mark.parametrize(
+    "other_suite,other_params",
+    [("demo-api", {"scenario": "error"}), ("demo-load", {"scenario": "degraded"})],
+)
+def test_same_key_cannot_hide_a_different_test(
+    fake_uow_factory, registry, other_suite, other_params
+):
+    service = RunService(fake_uow_factory, registry)
+    first = service.create_run("demo-api", "repeat", {"scenario": "ok"})
+    with pytest.raises(ValueError, match="different request"):
+        service.create_run(other_suite, "repeat", other_params)
+    assert service.create_run("demo-api", "repeat", {"scenario": "ok"}).run_id == first.run_id
+    assert len(fake_uow_factory.persistence.created_runs) == 1
+    assert len(fake_uow_factory.persistence.run_events) == 1
+    assert len(fake_uow_factory.persistence.outbox_events) == 1
+
+
+def test_body_member_order_and_source_revision(fake_uow_factory, registry):
+    from dataclasses import replace
+
+    service = RunService(fake_uow_factory, registry)
+    suite = registry.get("demo-workflow")
+    body = {"name": "Ada", "updated_name": "Grace"}
+    original = service.create_run(suite.suite_id, "body", {}, body)
+    replay = service.create_run(suite.suite_id, "body", {}, dict(reversed(list(body.items()))))
+    assert replay.run_id == original.run_id
+    with pytest.raises(ValueError, match="different request"):
+        service.create_run(suite.suite_id, "body", {}, {**body, "updated_name": "Other"})
+    newer = SuiteRegistry({suite.suite_id: replace(suite, source_revision="release-2")})
+    with pytest.raises(ValueError, match="different request"):
+        RunService(fake_uow_factory, newer).create_run(suite.suite_id, "body", {}, body)
+    assert fake_uow_factory.persistence.commits == 1
+
+
+@pytest.mark.parametrize("first,other", [(True, 1), ([1, 2], [2, 1]), (None, {}), (1, "1")])
+def test_canonical_requests_preserve_json_types_and_array_order(first, other):
+    from quality_flow.application.run_service import _canonical_body
+
+    assert _canonical_body({"v": first}) != _canonical_body({"v": other})
+
+
+def test_omitted_optional_body_differs_from_explicit_defaults(fake_uow_factory, registry):
+    service = RunService(fake_uow_factory, registry)
+    suite = registry.get("restful-booker-api")
+    service.create_run(suite.suite_id, "defaults", {})
+    with pytest.raises(ValueError, match="different request"):
+        service.create_run(suite.suite_id, "defaults", {}, dict(suite.request_body.example))
+
+
 def test_create_run_stores_resolved_suite_and_gate_policy_snapshots(
     fake_uow_factory: FakeUnitOfWorkFactory, registry: SuiteRegistry
 ) -> None:
@@ -156,6 +205,7 @@ def test_create_run_stores_resolved_suite_and_gate_policy_snapshots(
         "max_error_rate": None,
         "max_p95_ms": None,
         "min_requests": None,
+        "required_cases": (),
     }
     assert fake_uow_factory.persistence.run_events[0].payload == {"status": "queued"}
     assert fake_uow_factory.persistence.outbox_events[0].event_type == "run.queued"

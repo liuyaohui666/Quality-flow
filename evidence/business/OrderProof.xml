@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="OrderProof">
+  <testsuite name="pytest" tests="120" errors="0" failures="0" skipped="0" time="29.072" timestamp="2026-12-30T10:53:15.864912+08:00">
+    <testcase classname="tests.test_async" name="test_exact_deadline_for_direct_payment[one-second-before]" time="0.150" />
+    <testcase classname="tests.test_async" name="test_exact_deadline_for_direct_payment[at-deadline]" time="0.138" />
+    <testcase classname="tests.test_async" name="test_exact_deadline_for_direct_payment[one-second-after]" time="0.138" />
+    <testcase classname="tests.test_async" name="test_event_replay_before_and_after_delivery" time="0.184" />
+    <testcase classname="tests.test_async" name="test_real_worker_handles_out_of_order_duplicate_and_late_events" time="0.320" />
+    <testcase classname="tests.test_async" name="test_late_capture_is_returned_once_without_reviving_order[cancel]" time="0.187" />
+    <testcase classname="tests.test_async" name="test_late_capture_is_returned_once_without_reviving_order[expire]" time="0.184" />
+    <testcase classname="tests.test_async" name="test_late_capture_is_returned_once_without_reviving_order[wrong-amount]" time="0.180" />
+    <testcase classname="tests.test_async" name="test_expiry_and_two_consumers_compete_for_one_event[before]" time="0.185" />
+    <testcase classname="tests.test_async" name="test_expiry_and_two_consumers_compete_for_one_event[at]" time="0.200" />
+    <testcase classname="tests.test_async" name="test_expiry_releases_all_lines_and_coupon_once" time="0.168" />
+    <testcase classname="tests.test_async" name="test_invalid_notification_never_enters_queue[bad-kind]" time="0.155" />
+    <testcase classname="tests.test_async" name="test_invalid_notification_never_enters_queue[negative]" time="0.155" />
+    <testcase classname="tests.test_async" name="test_invalid_notification_never_enters_queue[boolean]" time="0.106" />
+    <testcase classname="tests.test_async" name="test_invalid_notification_never_enters_queue[array]" time="0.140" />
+    <testcase classname="tests.test_atomicity" name="test_insert_failure_rolls_back_stock_and_allows_retry" time="0.140" />
+    <testcase classname="tests.test_atomicity" name="test_refund_failure_rolls_back_ledger_and_inventory" time="0.169" />
+    <testcase classname="tests.test_atomicity" name="test_callback_commit_failure_leaves_message_for_retry" time="0.155" />
+    <testcase classname="tests.test_audit" name="test_ledger_errors_do_not_cancel_out_between_orders" time="0.153" />
+    <testcase classname="tests.test_audit" name="test_detects_one_inconsistent_row[UPDATE inventory SET stock=4 WHERE id=1-expected0]" time="0.153" />
+    <testcase classname="tests.test_audit" name="test_detects_one_inconsistent_row[UPDATE orders SET total=9980, discount=0-expected1]" time="0.139" />
+    <testcase classname="tests.test_audit" name="test_detects_one_inconsistent_row[DELETE FROM ledger-expected2]" time="0.122" />
+    <testcase classname="tests.test_audit" name="test_detects_one_inconsistent_row[UPDATE ledger SET amount=9980 WHERE kind='REFUND'-expected3]" time="0.156" />
+    <testcase classname="tests.test_audit" name="test_detects_one_inconsistent_row[UPDATE orders SET coupon='OTHER'-expected4]" time="0.170" />
+    <testcase classname="tests.test_audit" name="test_missing_database_is_not_created" time="0.003" />
+    <testcase classname="tests.test_audit" name="test_audit_exposes_offsetting_stock_and_price_errors" time="0.152" />
+    <testcase classname="tests.test_audit" name="test_audit_matches_each_returned_payment_to_its_refund" time="0.169" />
+    <testcase classname="tests.test_audit" name="test_multiple_users_may_each_hold_one_coupon" time="0.153" />
+    <testcase classname="tests.test_checkout" name="test_reserve_at_exact_threshold" time="0.138" />
+    <testcase classname="tests.test_checkout" name="test_coupon_below_minimum_does_not_consume_key" time="0.108" />
+    <testcase classname="tests.test_checkout" name="test_sell_last_units_then_fail_cleanly" time="0.184" />
+    <testcase classname="tests.test_checkout" name="test_five_units_and_coupon" time="0.123" />
+    <testcase classname="tests.test_checkout" name="test_same_body_same_key_is_replay_even_with_busy_coupon" time="0.122" />
+    <testcase classname="tests.test_checkout" name="test_reuse_key_for_different_intent_is_rejected[3-PAPER15]" time="0.170" />
+    <testcase classname="tests.test_checkout" name="test_reuse_key_for_different_intent_is_rejected[2-None]" time="0.123" />
+    <testcase classname="tests.test_checkout" name="test_omitted_coupon_equals_null" time="0.123" />
+    <testcase classname="tests.test_checkout" name="test_sold_out_does_not_consume_coupon_or_key" time="0.138" />
+    <testcase classname="tests.test_lifecycle" name="test_pay_refund_retries_and_reuse" time="0.201" />
+    <testcase classname="tests.test_lifecycle" name="test_cancel_then_retry_original_key" time="0.171" />
+    <testcase classname="tests.test_lifecycle" name="test_invalid_transitions_leave_every_table_unchanged[unpaid-refund]" time="0.153" />
+    <testcase classname="tests.test_lifecycle" name="test_invalid_transitions_leave_every_table_unchanged[late-pay]" time="0.139" />
+    <testcase classname="tests.test_lifecycle" name="test_invalid_transitions_leave_every_table_unchanged[cancelled-refund]" time="0.138" />
+    <testcase classname="tests.test_lifecycle" name="test_invalid_transitions_leave_every_table_unchanged[paid-cancel]" time="0.140" />
+    <testcase classname="tests.test_lifecycle" name="test_invalid_transitions_leave_every_table_unchanged[refunded-cancel]" time="0.155" />
+    <testcase classname="tests.test_lifecycle" name="test_invalid_transitions_leave_every_table_unchanged[second-payment]" time="0.154" />
+    <testcase classname="tests.test_lifecycle" name="test_invalid_transitions_leave_every_table_unchanged[repay-refunded]" time="0.183" />
+    <testcase classname="tests.test_lifecycle" name="test_wrong_amount_can_retry_same_id[8479]" time="0.153" />
+    <testcase classname="tests.test_lifecycle" name="test_wrong_amount_can_retry_same_id[8481]" time="0.137" />
+    <testcase classname="tests.test_lifecycle" name="test_wrong_amount_can_retry_same_id[9980]" time="0.123" />
+    <testcase classname="tests.test_lifecycle" name="test_payment_id_cannot_be_reused_for_another_order" time="0.186" />
+    <testcase classname="tests.test_model.TestOrderModel" name="runTest" time="3.403" />
+    <testcase classname="tests.test_multiline" name="test_new_guest_has_private_orders_and_shared_stock" time="0.116" />
+    <testcase classname="tests.test_multiline" name="test_user_scoped_key_coupon_and_ownership" time="0.153" />
+    <testcase classname="tests.test_multiline" name="test_multiline_pricing_reorder_and_refund" time="0.202" />
+    <testcase classname="tests.test_multiline" name="test_one_short_line_rolls_back_all_other_skus" time="0.152" />
+    <testcase classname="tests.test_multiline" name="test_validate_each_line[empty]" time="0.154" />
+    <testcase classname="tests.test_multiline" name="test_validate_each_line[duplicate]" time="0.153" />
+    <testcase classname="tests.test_multiline" name="test_validate_each_line[boolean]" time="0.138" />
+    <testcase classname="tests.test_multiline" name="test_validate_each_line[zero]" time="0.121" />
+    <testcase classname="tests.test_multiline" name="test_validate_each_line[unknown]" time="0.091" />
+    <testcase classname="tests.test_multiline" name="test_mixed_legacy_and_new_format_rejected" time="0.107" />
+    <testcase classname="tests.test_multiline" name="test_opposite_item_order_across_guests_has_one_winner" time="0.123" />
+    <testcase classname="tests.test_races" name="test_last_unit_has_one_winner" time="0.278" />
+    <testcase classname="tests.test_races" name="test_coupon_has_one_winner_with_stock_for_both" time="0.108" />
+    <testcase classname="tests.test_races" name="test_parallel_same_key_returns_one_order" time="0.217" />
+    <testcase classname="tests.test_races" name="test_pay_versus_cancel_has_two_valid_outcomes" time="0.154" />
+    <testcase classname="tests.test_races" name="test_duplicate_callbacks_and_refunds" time="0.233" />
+    <testcase classname="tests.test_races" name="test_one_payment_id_cannot_pay_two_orders" time="0.214" />
+    <testcase classname="tests.test_races" name="test_concurrent_redelivery_of_one_notification" time="0.245" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[0]" time="0.154" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[-1]" time="0.107" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[6]" time="0.108" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[1.5]" time="0.107" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[2]" time="0.109" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[None]" time="0.122" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[True]" time="0.138" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[False]" time="0.107" />
+    <testcase classname="tests.test_validation" name="test_strict_integer_range[quantity8]" time="0.108" />
+    <testcase classname="tests.test_validation" name="test_invalid_request_key[]" time="0.106" />
+    <testcase classname="tests.test_validation" name="test_invalid_request_key[kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk]" time="0.138" />
+    <testcase classname="tests.test_validation" name="test_invalid_request_key[two words]" time="0.123" />
+    <testcase classname="tests.test_validation" name="test_invalid_request_key[a/b]" time="0.124" />
+    <testcase classname="tests.test_validation" name="test_missing_request_key" time="0.123" />
+    <testcase classname="tests.test_validation" name="test_reject_noncanonical_body[array]" time="0.154" />
+    <testcase classname="tests.test_validation" name="test_reject_noncanonical_body[broken-json]" time="0.122" />
+    <testcase classname="tests.test_validation" name="test_reject_noncanonical_body[no-quantity]" time="0.122" />
+    <testcase classname="tests.test_validation" name="test_reject_noncanonical_body[client-total]" time="0.121" />
+    <testcase classname="tests.test_validation" name="test_reject_noncanonical_body[client-discount]" time="0.124" />
+    <testcase classname="tests.test_validation" name="test_unknown_coupon[]" time="0.139" />
+    <testcase classname="tests.test_validation" name="test_unknown_coupon[paper15]" time="0.123" />
+    <testcase classname="tests.test_validation" name="test_unknown_coupon[OTHER]" time="0.107" />
+    <testcase classname="tests.test_validation" name="test_unknown_coupon[False]" time="0.107" />
+    <testcase classname="tests.test_validation" name="test_unknown_coupon[coupon4]" time="0.093" />
+    <testcase classname="tests.test_validation" name="test_unknown_coupon[coupon5]" time="0.139" />
+    <testcase classname="tests.test_validation" name="test_payment_amount_must_be_positive_integer[True]" time="0.173" />
+    <testcase classname="tests.test_validation" name="test_payment_amount_must_be_positive_integer[8480.0]" time="0.135" />
+    <testcase classname="tests.test_validation" name="test_payment_amount_must_be_positive_integer[8480]" time="0.107" />
+    <testcase classname="tests.test_validation" name="test_payment_amount_must_be_positive_integer[-1]" time="0.108" />
+    <testcase classname="tests.test_validation" name="test_payment_amount_must_be_positive_integer[0]" time="0.105" />
+    <testcase classname="tests.test_validation" name="test_payment_amount_must_be_positive_integer[None]" time="0.123" />
+    <testcase classname="tests.test_validation" name="test_payment_requires_valid_identifier[]" time="0.108" />
+    <testcase classname="tests.test_validation" name="test_payment_requires_valid_identifier[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]" time="0.121" />
+    <testcase classname="tests.test_validation" name="test_payment_requires_valid_identifier[True]" time="0.123" />
+    <testcase classname="tests.test_validation" name="test_payment_requires_valid_identifier[x y]" time="0.122" />
+    <testcase classname="tests.test_validation" name="test_unknown_order[pay]" time="0.124" />
+    <testcase classname="tests.test_validation" name="test_unknown_order[refund]" time="0.122" />
+    <testcase classname="tests.test_validation" name="test_unknown_order[cancel]" time="0.108" />
+    <testcase classname="tests.test_validation" name="test_route_id_outside_sqlite_integer_range" time="0.108" />
+    <testcase classname="tests.ui.test_checkout_ui" name="test_checkout_pay_refund" time="1.313" />
+    <testcase classname="tests.ui.test_checkout_ui" name="test_mobile_threshold_cancel_and_reuse[mobile]" time="0.814" />
+    <testcase classname="tests.ui.test_checkout_ui" name="test_cart_stale_coupon_syncs_without_silent_repricing" time="0.429" />
+    <testcase classname="tests.ui.test_checkout_ui" name="test_sell_out_then_release" time="0.510" />
+    <testcase classname="tests.ui.test_checkout_ui" name="test_retry_lost_response_reuses_key" time="0.448" />
+    <testcase classname="tests.ui.test_confirmation" name="test_known_created_fences_writes_until_fresh_store[without-coupon]" time="0.650" />
+    <testcase classname="tests.ui.test_confirmation" name="test_known_created_fences_writes_until_fresh_store[with-coupon]" time="0.657" />
+    <testcase classname="tests.ui.test_confirmation" name="test_unknown_post_can_be_reconciled_by_reading_without_resubmit" time="0.463" />
+    <testcase classname="tests.ui.test_guest_cart" name="test_guest_switch_isolates_history_and_coupon_but_shares_stock[desktop]" time="0.697" />
+    <testcase classname="tests.ui.test_guest_cart" name="test_guest_switch_isolates_history_and_coupon_but_shares_stock[mobile]" time="0.705" />
+    <testcase classname="tests.ui.test_guest_cart" name="test_delayed_payment_with_real_worker" time="1.371" />
+    <testcase classname="tests.ui.test_guest_cart" name="test_expiry_after_refresh_releases_coupon" time="0.786" />
+  </testsuite>
+</testsuites>

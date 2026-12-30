@@ -20,6 +20,7 @@ from quality_flow.api.schemas import (
     run_summary_response,
     run_response,
 )
+from quality_flow.application.run_service import IdempotencyConflict
 from quality_flow.domain.enums import RunStatus
 from quality_flow.infrastructure.artifacts import ArtifactStoreError
 from quality_flow.suites.registry import InvalidSuiteParameter, UnknownSuiteError
@@ -39,7 +40,10 @@ def _read_run(run_id: UUID, dependencies: ApiDependencies):
     return run
 
 
-@router.post("", response_model=RunResponse, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "", response_model=RunResponse, status_code=status.HTTP_202_ACCEPTED,
+    responses={409: {"description": "The key belongs to a different test intent."}},
+)
 def create_run(
     body: RunCreateRequest,
     request: Request,
@@ -59,6 +63,8 @@ def create_run(
         )
     except UnknownSuiteError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+    except IdempotencyConflict as error:
+        raise HTTPException(status_code=409, detail="idempotency_conflict") from error
     except (InvalidSuiteParameter, ValueError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     run = dependencies.run_reader.get_run(created.run_id)

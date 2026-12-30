@@ -1,10 +1,14 @@
 """Database-free quality-gate calculations for runner summaries."""
 
+from collections.abc import Iterable
+
 from quality_flow.runners.base import CaseSummary, GateResult, PerformanceSummary
 from quality_flow.suites.registry import GatePolicy
 
 
-def evaluate_functional_gate(summary: CaseSummary, policy: GatePolicy) -> GateResult:
+def evaluate_functional_gate(
+    summary: CaseSummary, policy: GatePolicy, *, case_ids: Iterable[str] = ()
+) -> GateResult:
     """Evaluate case pass, failure, and error thresholds for one run."""
     if summary.total == 0:
         return GateResult(passed=False, reason_codes=("no_cases",), details={})
@@ -18,6 +22,15 @@ def evaluate_functional_gate(summary: CaseSummary, policy: GatePolicy) -> GateRe
         reason_codes.append("failures")
     if policy.max_error_rate is not None and error_rate > policy.max_error_rate:
         reason_codes.append("error_rate")
+    inventory = {}
+    if policy.required_cases:
+        missing = set(policy.required_cases).difference(case_ids)
+        inventory = {
+            "required_cases": float(len(policy.required_cases)),
+            "missing_cases": float(len(missing)),
+        }
+        if missing:
+            reason_codes.append("missing_coverage")
 
     return GateResult(
         passed=not reason_codes,
@@ -27,6 +40,7 @@ def evaluate_functional_gate(summary: CaseSummary, policy: GatePolicy) -> GateRe
             "pass_rate": pass_rate,
             "failures": float(summary.failed),
             "error_rate": error_rate,
+            **inventory,
         },
     )
 

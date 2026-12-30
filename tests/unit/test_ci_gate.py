@@ -20,6 +20,18 @@ def response(status_code: int, payload: object) -> httpx.Response:
     return httpx.Response(status_code, json=payload, request=httpx.Request("GET", "https://api.example.test"))
 
 
+def test_parameterless_business_suite_does_not_receive_scenario():
+    def request(method, url, **kwargs):
+        if method == "POST":
+            assert kwargs["json"] == {"suite_id": "orderproof-api", "parameters": {}}
+            return response(202, {"run_id": "run-1"})
+        return response(200, {"status": "completed", "outcome": "passed"})
+
+    assert run_ci_gate(
+        "https://api.example.test", "orderproof-api", None, 1, 5, request=request
+    ) == 0
+
+
 def test_ci_gate_submits_and_returns_zero_only_for_completed_passed() -> None:
     calls: list[tuple[str, str]] = []
     replies = iter(
